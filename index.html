@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SISTEM INFORMASI DATA KEPENDUDUKAN DESA</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (XLSX) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF & AutoTable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+    }
+    .sidebar-link.active {
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.28) 0%, rgba(217, 119, 6, 0.06) 100%);
+      border-left: 4px solid #f59e0b;
+      color: #fef3c7;
+      font-weight: 600;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      #print-area { display: block !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- HALAMAN LOGIN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-amber-400/40">
+      <div class="bg-emerald-950 text-white p-6 text-center border-b-4 border-amber-500">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center shadow-inner">
+          <i data-lucide="landmark" class="w-8 h-8 text-amber-400"></i>
+        </div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-amber-400">SISTEM INFORMASI DATA KEPENDUDUKAN DESA</h1>
+        <p class="text-xs text-emerald-200 mt-1">Administrasi Kependudukan Per Dusun dan Kartu Keluarga</p>
+      </div>
+      <form id="login-form" class="p-6 space-y-4">
+        <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs p-3 rounded-xl font-medium"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input type="text" id="login-username" required placeholder="Masukkan username"
+              class="w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input type="password" id="login-password" required placeholder="Masukkan password"
+              class="w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 outline-none" />
+          </div>
+        </div>
+        <button type="submit"
+          class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-semibold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4 text-amber-400"></i> Masuk ke Aplikasi
+        </button>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1">
+          <div class="font-bold text-emerald-950 mb-1">Akun Default Perangkat Desa:</div>
+          <div>&bull; <b>Admin:</b> <code class="bg-white px-1.5 py-0.5 rounded border">admin</code> / <code class="bg-white px-1.5 py-0.5 rounded border">admin123</code> (Akses Penuh)</div>
+          <div>&bull; <b>Operator Desa:</b> <code class="bg-white px-1.5 py-0.5 rounded border">operator</code> / <code class="bg-white px-1.5 py-0.5 rounded border">operator123</code> (Input & Edit)</div>
+          <div>&bull; <b>Kepala Desa:</b> <code class="bg-white px-1.5 py-0.5 rounded border">kades</code> / <code class="bg-white px-1.5 py-0.5 rounded border">kades123</code> (Dashboard & Laporan)</div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHELL UTAMA APLIKASI -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Topbar Mobile -->
+    <header class="lg:hidden bg-emerald-950 text-white px-4 py-3 flex items-center justify-between border-b-2 border-amber-500 sticky top-0 z-30 no-print">
+      <div class="flex items-center gap-2.5">
+        <button id="mobile-menu-btn" class="p-2 rounded-xl bg-emerald-900 text-amber-400">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <div class="text-xs font-extrabold text-amber-400 leading-tight">SID KEPENDUDUKAN DESA</div>
+          <div class="text-[11px] text-emerald-200" id="mobile-desa-name">Pemerintah Desa</div>
+        </div>
+      </div>
+      <button onclick="logout()" class="text-xs bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg text-white font-semibold flex items-center gap-1">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+      </button>
+    </header>
+
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-emerald-950 text-emerald-100 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 flex flex-col border-r border-emerald-900 no-print">
+      <div class="p-5 border-b border-emerald-900 flex items-center gap-3">
+        <div id="sidebar-logo-wrap" class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/60 flex items-center justify-center shrink-0 overflow-hidden">
+          <i data-lucide="landmark" class="w-6 h-6 text-amber-400"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-xs font-extrabold text-amber-400 tracking-wider uppercase truncate" id="sidebar-desa-title">DESA SUKAMAJU</h2>
+          <p class="text-[11px] text-emerald-300 truncate">Administrasi Kependudukan</p>
+        </div>
+      </div>
+
+      <!-- Info Pengguna Aktif -->
+      <div class="px-4 py-3 bg-emerald-900/50 border-b border-emerald-900 flex items-center justify-between">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-white truncate" id="user-display-name">Administrator</div>
+          <div class="text-[10px] text-amber-400 uppercase font-semibold" id="user-display-role">ADMIN</div>
+        </div>
+        <span class="px-2 py-0.5 text-[10px] rounded-full bg-emerald-800 text-amber-300 border border-amber-500/30 font-semibold" id="header-year-badge">TA 2026</span>
+      </div>
+
+      <!-- Daftar Menu -->
+      <nav class="flex-1 overflow-y-auto py-3 space-y-0.5 text-sm" id="sidebar-nav">
+        <button data-tab="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-amber-400"></i> Dashboard Utama
+        </button>
+        <button data-tab="dusun" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i> Data Dusun
+        </button>
+        <button data-tab="penduduk" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="users" class="w-4 h-4 text-amber-400"></i> Data Penduduk
+        </button>
+        <button data-tab="kk" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="contact" class="w-4 h-4 text-amber-400"></i> Kartu Keluarga (KK)
+        </button>
+        <button data-tab="mutasi" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 text-amber-400"></i> Mutasi Penduduk
+        </button>
+        <button data-tab="kelahiran" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="baby" class="w-4 h-4 text-amber-400"></i> Data Kelahiran
+        </button>
+        <button data-tab="umur" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-400"></i> Data Umur Penduduk
+        </button>
+        <button data-tab="pekerjaan" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="briefcase" class="w-4 h-4 text-amber-400"></i> Data Pekerjaan
+        </button>
+        <button data-tab="laporan" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-400"></i> Laporan & Rekapitulasi
+        </button>
+        <button data-tab="pencarian" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="search" class="w-4 h-4 text-amber-400"></i> Pencarian Cepat
+        </button>
+        <button data-tab="pengaturan" class="sidebar-link w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-emerald-900/70 transition">
+          <i data-lucide="settings" class="w-4 h-4 text-amber-400"></i> Pengaturan & Backup
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-emerald-900">
+        <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-900/70 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Aplikasi
+        </button>
+      </div>
+    </aside>
+
+    <!-- Backdrop Mobile -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Header Desktop -->
+      <div class="hidden lg:flex bg-white border-b border-slate-200 px-6 py-4 items-center justify-between no-print">
+        <div>
+          <h1 class="text-lg font-extrabold text-emerald-950">SISTEM INFORMASI DATA KEPENDUDUKAN DESA</h1>
+          <p class="text-xs text-slate-500">Administrasi Kependudukan Per Dusun dan Kartu Keluarga &bull; <span id="desktop-wilayah-info" class="font-semibold text-emerald-800"></span></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs bg-amber-50 text-amber-900 border border-amber-300 px-3.5 py-1.5 rounded-full font-semibold" id="live-date-badge"></span>
+        </div>
+      </div>
+
+      <!-- Kontainer View Dinamis -->
+      <div id="main-content" class="p-4 lg:p-6 flex-1 space-y-6"></div>
+    </main>
+  </div>
+
+  <!-- MODAL UNIVERSAL -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto no-print">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 my-8">
+      <div class="bg-emerald-950 text-white px-5 py-3.5 flex items-center justify-between border-b-2 border-amber-500">
+        <h3 id="modal-title" class="font-bold text-sm text-amber-400">Judul Modal</h3>
+        <button onclick="closeModal()" class="text-emerald-200 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modal-body" class="p-5 max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="confirm-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-200">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h4 class="font-bold text-base text-slate-900">Konfirmasi Tindakan</h4>
+      <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-5 flex justify-center gap-2.5">
+        <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button onclick="resolveConfirm(true)" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFIKASI TOAST -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 bg-emerald-950 text-white border-l-4 border-amber-400 px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+    <span id="toast-text">Berhasil disimpan</span>
+  </div>
+
+  <!-- AREA CETAK TERSEMBUNYI -->
+  <div id="print-area" class="hidden p-8 bg-white text-black"></div>
+
+<script>
+// ============================================================================
+// 1. LAPISAN DATABASE PERMANEN (IndexedDB + LocalStorage Mirror)
+// ============================================================================
+const DB_NAME = 'SID_Kependudukan_Desa_DB';
+const DB_VERSION = 1;
+const STORE_NAME = 'app_state';
+
+const DEFAULT_PEKERJAAN = [
+  'Belum bekerja', 'Pelajar/Mahasiswa', 'Petani', 'Nelayan', 'PNS',
+  'TNI/Polri', 'Guru', 'Wiraswasta', 'Pedagang', 'Buruh',
+  'Ibu rumah tangga', 'Pensiunan', 'Pekerjaan lainnya'
+];
+
+const DEFAULT_STATE = {
+  settings: {
+    namaDesa: 'DESA SUKAMAJU',
+    kecamatan: 'Kecamatan Sukaraja',
+    kabupaten: 'Kabupaten Sejahtera',
+    provinsi: 'Provinsi Jawa Barat',
+    kepalaDesa: 'H. AHMAD SUDRAJAT, S.Sos',
+    tahunLaporan: new Date().getFullYear().toString(),
+    logoDataUrl: ''
+  },
+  users: [
+    { id: 'u1', username: 'admin', password: 'admin123', nama: 'Administrator Desa', role: 'Admin' },
+    { id: 'u2', username: 'operator', password: 'operator123', nama: 'Operator Kependudukan', role: 'Operator Desa' },
+    { id: 'u3', username: 'kades', password: 'kades123', nama: 'Kepala Desa', role: 'Kepala Desa' }
+  ],
+  dusun: [],
+  kk: [],
+  penduduk: [],
+  mutasi: [],
+  kelahiran: [],
+  pekerjaanList: [...DEFAULT_PEKERJAAN],
+  auditLogs: []
+};
+
+let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+let currentUser = null;
+let currentTab = 'dashboard';
+let dbInstance = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = (e) => {
+      dbInstance = e.target.result;
+      resolve(dbInstance);
+    };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function loadState() {
+  try {
+    await openDB();
+    const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.get('main_data');
+    return new Promise((resolve) => {
+      req.onsuccess = () => {
+        if (req.result) {
+          appState = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...req.result };
+        } else {
+          const backup = localStorage.getItem('SID_DESA_BACKUP');
+          if (backup) {
+            appState = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(backup) };
+          }
+        }
+        resolve();
+      };
+      req.onerror = () => resolve();
+    });
+  } catch (err) {
+    const backup = localStorage.getItem('SID_DESA_BACKUP');
+    if (backup) appState = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(backup) };
+  }
+}
+
+async function saveState(logAction = '') {
+  if (logAction && currentUser) {
+    appState.auditLogs.unshift({
+      waktu: new Date().toLocaleString('id-ID'),
+      user: currentUser.nama,
+      role: currentUser.role,
+      aksi: logAction
+    });
+    if (appState.auditLogs.length > 200) appState.auditLogs.length = 200;
+  }
+  try {
+    localStorage.setItem('SID_DESA_BACKUP', JSON.stringify(appState));
+  } catch (e) {}
+  if (dbInstance) {
+    const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(appState, 'main_data');
+  }
+}
+
+// ============================================================================
+// 2. UTILITAS, NOTIFIKASI, & KALKULASI OTOMATIS
+// ============================================================================
+function showToast(msg, isError = false) {
+  const box = document.getElementById('toast-box');
+  const txt = document.getElementById('toast-text');
+  txt.textContent = msg;
+  box.className = `fixed bottom-5 right-5 z-50 ${isError ? 'bg-rose-900 border-rose-400' : 'bg-emerald-950 border-amber-400'} text-white border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 no-print`;
+  setTimeout(() => {
+    box.classList.add('translate-y-24', 'opacity-0');
+  }, 3200);
+}
+
+let confirmCallback = null;
+function askConfirm(message) {
+  return new Promise((resolve) => {
+    confirmCallback = resolve;
+    document.getElementById('confirm-message').textContent = message;
+    const ov = document.getElementById('confirm-overlay');
+    ov.classList.remove('hidden');
+    ov.classList.add('flex');
+    lucide.createIcons();
+  });
+}
+
+function resolveConfirm(result) {
+  const ov = document.getElementById('confirm-overlay');
+  ov.classList.add('hidden');
+  ov.classList.remove('flex');
+  if (confirmCallback) {
+    confirmCallback(result);
+    confirmCallback = null;
+  }
+}
+
+function calculateAge(dobStr) {
+  if (!dobStr) return 0;
+  const dob = new Date(dobStr);
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return Math.max(0, age);
+}
+
+function getAgeGroup(age) {
+  if (age <= 5) return '0–5 tahun';
+  if (age <= 12) return '6–12 tahun';
+  if (age <= 17) return '13–17 tahun';
+  if (age <= 25) return '18–25 tahun';
+  if (age <= 35) return '26–35 tahun';
+  if (age <= 45) return '36–45 tahun';
+  if (age <= 55) return '46–55 tahun';
+  if (age <= 65) return '56–65 tahun';
+  return 'Di atas 65 tahun';
+}
+
+const AGE_GROUPS = [
+  '0–5 tahun', '6–12 tahun', '13–17 tahun', '18–25 tahun',
+  '26–35 tahun', '36–45 tahun', '46–55 tahun', '56–65 tahun', 'Di atas 65 tahun'
+];
+
+function getActivePenduduk() {
+  return appState.penduduk.filter(p => p.statusKependudukan === 'Aktif');
+}
+
+function canEdit() {
+  return currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Operator Desa');
+}
+
+function isAdmin() {
+  return currentUser && currentUser.role === 'Admin';
+}
+
+function escapeHTML(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function showModal(title, htmlContent) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = htmlContent;
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.remove('hidden');
+  overlay.classList.add('flex');
+  lucide.createIcons();
+}
+
+function closeModal() {
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.add('hidden');
+  overlay.classList.remove('flex');
+}
+
+function syncKKFromPenduduk(noKK) {
+  const members = appState.penduduk.filter(p => p.noKK === noKK && p.statusKependudukan === 'Aktif');
+  let kkObj = appState.kk.find(k => k.noKK === noKK);
+  const kepala = members.find(m => m.hubungan === 'Kepala Keluarga') || members[0];
+  if (!kkObj && kepala) {
+    kkObj = {
+      noKK,
+      kepalaKeluarga: kepala.nama,
+      alamat: kepala.alamat,
+      dusun: kepala.dusun,
+      rt: kepala.rt,
+      rw: kepala.rw
+    };
+    appState.kk.push(kkObj);
+  } else if (kkObj && kepala) {
+    kkObj.kepalaKeluarga = kepala.nama;
+    kkObj.alamat = kepala.alamat || kkObj.alamat;
+    kkObj.dusun = kepala.dusun || kkObj.dusun;
+    kkObj.rt = kepala.rt || kkObj.rt;
+    kkObj.rw = kepala.rw || kkObj.rw;
+  }
+}
+
+// ============================================================================
+// 3. SISTEM LOGIN & NAVIGASI
+// ============================================================================
+document.getElementById('login-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const found = appState.users.find(x => x.username === u && x.password === p);
+  if (!found) {
+    const err = document.getElementById('login-error');
+    err.textContent = 'Username atau password salah. Silakan periksa kembali.';
+    err.classList.remove('hidden');
+    return;
+  }
+  document.getElementById('login-error').classList.add('hidden');
+  currentUser = found;
+  sessionStorage.setItem('SID_USER_ID', found.id);
+  enterApp();
+});
+
+function enterApp() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  updateHeaderBranding();
+  renderTab(currentTab);
+}
+
+function logout() {
+  currentUser = null;
+  sessionStorage.removeItem('SID_USER_ID');
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-password').value = '';
+}
+
+function updateHeaderBranding() {
+  const s = appState.settings;
+  document.getElementById('sidebar-desa-title').textContent = s.namaDesa;
+  document.getElementById('mobile-desa-name').textContent = s.namaDesa;
+  document.getElementById('desktop-wilayah-info').textContent = `${s.namaDesa}, ${s.kecamatan}, ${s.kabupaten}`;
+  document.getElementById('header-year-badge').textContent = `TA ${s.tahunLaporan}`;
+  document.getElementById('user-display-name').textContent = currentUser.nama;
+  document.getElementById('user-display-role').textContent = currentUser.role;
+  document.getElementById('live-date-badge').textContent = new Date().toLocaleDateString('id-ID', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  const logoWrap = document.getElementById('sidebar-logo-wrap');
+  if (s.logoDataUrl) {
+    logoWrap.innerHTML = `<img src="${s.logoDataUrl}" class="w-full h-full object-cover" alt="Logo Desa" />`;
+  } else {
+    logoWrap.innerHTML = `<i data-lucide="landmark" class="w-6 h-6 text-amber-400"></i>`;
+  }
+  lucide.createIcons();
+}
+
+document.querySelectorAll('#sidebar-nav .sidebar-link').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sidebar-nav .sidebar-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    renderTab(currentTab);
+    document.getElementById('sidebar').classList.add('-translate-x-full');
+    document.getElementById('sidebar-backdrop').classList.add('hidden');
+  });
+});
+
+document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('-translate-x-full');
+  document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+});
+document.getElementById('sidebar-backdrop').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  document.getElementById('sidebar-backdrop').classList.add('hidden');
+});
+
+function renderTab(tab) {
+  const container = document.getElementById('main-content');
+  switch (tab) {
+    case 'dashboard': renderDashboard(container); break;
+    case 'dusun': renderDusun(container); break;
+    case 'penduduk': renderPenduduk(container); break;
+    case 'kk': renderKK(container); break;
+    case 'mutasi': renderMutasi(container); break;
+    case 'kelahiran': renderKelahiran(container); break;
+    case 'umur': renderUmur(container); break;
+    case 'pekerjaan': renderPekerjaan(container); break;
+    case 'laporan': renderLaporan(container); break;
+    case 'pencarian': renderPencarian(container); break;
+    case 'pengaturan': renderPengaturan(container); break;
+  }
+  lucide.createIcons();
+}
+
+// ============================================================================
+// 4. DASHBOARD UTAMA
+// ============================================================================
+let chartDusunInstance = null;
+let chartJobInstance = null;
+
+function renderDashboard(el) {
+  const active = getActivePenduduk();
+  const totalPenduduk = active.length;
+  const totalL = active.filter(p => p.jenisKelamin === 'Laki-laki').length;
+  const totalP = active.filter(p => p.jenisKelamin === 'Perempuan').length;
+  const uniqueKK = new Set(active.map(p => p.noKK)).size;
+  const tahun = appState.settings.tahunLaporan;
+
+  const jmlLahir = appState.kelahiran.filter(k => (k.tanggalLahir || '').startsWith(tahun)).length;
+  const jmlMati = appState.mutasi.filter(m => m.jenis === 'Meninggal' && (m.tanggal || '').startsWith(tahun)).length;
+  const jmlMasuk = appState.mutasi.filter(m => m.jenis === 'Masuk' && (m.tanggal || '').startsWith(tahun)).length;
+  const jmlKeluar = appState.mutasi.filter(m => m.jenis === 'Keluar' && (m.tanggal || '').startsWith(tahun)).length;
+
+  const cards = [
+    { label: 'Total Penduduk Aktif', val: totalPenduduk, icon: 'users', color: 'bg-emerald-950 text-white border-amber-500/40', accent: 'text-amber-400' },
+    { label: 'Total Laki-Laki', val: totalL, icon: 'user-check', color: 'bg-white text-slate-800 border-slate-200', accent: 'text-emerald-700' },
+    { label: 'Total Perempuan', val: totalP, icon: 'user-heart', color: 'bg-white text-slate-800 border-slate-200', accent: 'text-amber-600' },
+    { label: 'Jumlah Kepala Keluarga', val: uniqueKK, icon: 'contact', color: 'bg-white text-slate-800 border-slate-200', accent: 'text-emerald-800' },
+    { label: `Kelahiran (${tahun})`, val: jmlLahir, icon: 'baby', color: 'bg-white text-slate-800 border-slate-200', accent: 'text-sky-600' },
+    { label: `Kematian (${tahun})`, val: jmlMati, icon: 'heart-off', color: 'bg-white text-slate-800 border-slate-200', accent: 'text-rose-600' },
+    { label: `Warga Masuk (${tahun})`, val: jmlMasuk, icon: 'arrow-down-left', color: 'bg-white text-slate-800 border-slate-200', accent: 'text-teal-600' },
+    { label: `Warga Keluar (${tahun})`, val: jmlKeluar, icon: 'arrow-up-right', color: 'bg-white text-slate-800 border-slate-200', accent: 'text-orange-600' }
+  ];
+
+  const dusunNames = [...new Set([...appState.dusun.map(d => d.nama), ...active.map(p => p.dusun).filter(Boolean)])];
+  const dusunStats = dusunNames.map(dn => ({
+    nama: dn,
+    jumlah: active.filter(p => p.dusun === dn).length,
+    kk: new Set(active.filter(p => p.dusun === dn).map(p => p.noKK)).size
+  }));
+
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-emerald-950">Dashboard Kependudukan Desa</h2>
+        <p class="text-xs text-slate-500">Ringkasan statistik kependudukan real-time Tahun ${escapeHTML(tahun)}</p>
+      </div>
+      ${totalPenduduk === 0 && canEdit() ? `
+        <div class="bg-amber-50 border border-amber-300 text-amber-950 px-3.5 py-2 rounded-xl text-xs flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>Database masih kosong. Silakan mulai dari menu <b>Data Dusun</b> dan <b>Data Penduduk</b>.</span>
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      ${cards.map(c => `
+        <div class="${c.color} rounded-2xl p-4 shadow-sm border flex items-center justify-between">
+          <div>
+            <div class="text-xs opacity-80 font-medium">${c.label}</div>
+            <div class="text-2xl font-extrabold mt-1">${c.val.toLocaleString('id-ID')}</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-500/10 border border-current/15 flex items-center justify-center ${c.accent}">
+            <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="font-bold text-sm text-emerald-950 mb-3 flex items-center gap-2">
+          <i data-lucide="bar-chart-2" class="w-4 h-4 text-amber-600"></i> Grafik Penduduk & KK Per Dusun
+        </h3>
+        <div class="h-64"><canvas id="chart-dusun"></canvas></div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="font-bold text-sm text-emerald-950 mb-3 flex items-center gap-2">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-amber-600"></i> Distribusi Penduduk Berdasarkan Pekerjaan
+        </h3>
+        <div class="h-64"><canvas id="chart-pekerjaan"></canvas></div>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold text-sm text-emerald-950 mb-3">Rekapitulasi Jumlah Penduduk Per Dusun</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-emerald-950 text-white text-xs uppercase">
+              <th class="py-2.5 px-3 rounded-tl-lg">No</th>
+              <th class="py-2.5 px-3">Nama Dusun</th>
+              <th class="py-2.5 px-3 text-right">Jumlah KK</th>
+              <th class="py-2.5 px-3 text-right">Laki-Laki</th>
+              <th class="py-2.5 px-3 text-right">Perempuan</th>
+              <th class="py-2.5 px-3 text-right rounded-tr-lg">Total Penduduk</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${dusunStats.length ? dusunStats.map((d, idx) => {
+              const l = active.filter(p => p.dusun === d.nama && p.jenisKelamin === 'Laki-laki').length;
+              const pr = active.filter(p => p.dusun === d.nama && p.jenisKelamin === 'Perempuan').length;
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3">${idx + 1}</td>
+                  <td class="py-2.5 px-3 font-bold text-emerald-900">${escapeHTML(d.nama)}</td>
+                  <td class="py-2.5 px-3 text-right">${d.kk}</td>
+                  <td class="py-2.5 px-3 text-right">${l}</td>
+                  <td class="py-2.5 px-3 text-right">${pr}</td>
+                  <td class="py-2.5 px-3 text-right font-extrabold text-emerald-950">${d.jumlah}</td>
+                </tr>
+              `;
+            }).join('') : `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Belum ada data dusun terdaftar.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  if (chartDusunInstance) chartDusunInstance.destroy();
+  if (chartJobInstance) chartJobInstance.destroy();
+
+  const ctxD = document.getElementById('chart-dusun');
+  if (ctxD) {
+    chartDusunInstance = new Chart(ctxD, {
+      type: 'bar',
+      data: {
+        labels: dusunStats.length ? dusunStats.map(d => d.nama) : ['Belum ada data'],
+        datasets: [
+          {
+            label: 'Jumlah Penduduk',
+            data: dusunStats.length ? dusunStats.map(d => d.jumlah) : [0],
+            backgroundColor: '#064e3b',
+            borderRadius: 6
+          },
+          {
+            label: 'Jumlah KK',
+            data: dusunStats.length ? dusunStats.map(d => d.kk) : [0],
+            backgroundColor: '#d97706',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+
+  const jobCounts = appState.pekerjaanList.map(j => ({
+    job: j,
+    count: active.filter(p => p.pekerjaan === j).length
+  })).filter(x => x.count > 0);
+
+  const ctxJ = document.getElementById('chart-pekerjaan');
+  if (ctxJ) {
+    chartJobInstance = new Chart(ctxJ, {
+      type: 'doughnut',
+      data: {
+        labels: jobCounts.length ? jobCounts.map(x => x.job) : ['Belum ada data'],
+        datasets: [{
+          data: jobCounts.length ? jobCounts.map(x => x.count) : [1],
+          backgroundColor: ['#064e3b', '#047857', '#10b981', '#d97706', '#f59e0b', '#0284c7', '#6366f1', '#ec4899', '#64748b']
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+}
+
+// ============================================================================
+// 5. MENU DATA DUSUN
+// ============================================================================
+function renderDusun(el) {
+  const active = getActivePenduduk();
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-emerald-950">Data Wilayah Dusun</h2>
+        <p class="text-xs text-slate-500">Kelola daftar dusun dan rekapitulasi penduduk per dusun</p>
+      </div>
+      ${canEdit() ? `
+        <button onclick="openDusunModal()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow">
+          <i data-lucide="plus" class="w-4 h-4 text-amber-400"></i> Tambah Dusun
+        </button>
+      ` : ''}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-emerald-950 text-white text-xs uppercase">
+            <tr>
+              <th class="py-3 px-4">No</th>
+              <th class="py-3 px-4">Nama Dusun</th>
+              <th class="py-3 px-4">Kepala Dusun (Kadus)</th>
+              <th class="py-3 px-4 text-right">Jumlah KK</th>
+              <th class="py-3 px-4 text-right">Laki-Laki</th>
+              <th class="py-3 px-4 text-right">Perempuan</th>
+              <th class="py-3 px-4 text-right">Total Penduduk</th>
+              ${canEdit() ? '<th class="py-3 px-4 text-center">Aksi</th>' : ''}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${appState.dusun.length ? appState.dusun.map((d, i) => {
+              const pDusun = active.filter(p => p.dusun === d.nama);
+              const jmlKK = new Set(pDusun.map(p => p.noKK)).size;
+              const jmlL = pDusun.filter(p => p.jenisKelamin === 'Laki-laki').length;
+              const jmlP = pDusun.filter(p => p.jenisKelamin === 'Perempuan').length;
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 px-4">${i + 1}</td>
+                  <td class="py-3 px-4 font-bold text-emerald-900">${escapeHTML(d.nama)}</td>
+                  <td class="py-3 px-4 text-slate-600">${escapeHTML(d.kadus || '-')}</td>
+                  <td class="py-3 px-4 text-right font-medium">${jmlKK}</td>
+                  <td class="py-3 px-4 text-right">${jmlL}</td>
+                  <td class="py-3 px-4 text-right">${jmlP}</td>
+                  <td class="py-3 px-4 text-right font-bold text-emerald-800">${pDusun.length}</td>
+                  ${canEdit() ? `
+                    <td class="py-3 px-4 text-center">
+                      <div class="inline-flex gap-1.5">
+                        <button onclick="openDusunModal('${d.id}')" class="p-1.5 bg-amber-100 text-amber-800 hover:bg-amber-200 rounded-lg" title="Edit">
+                          <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteDusun('${d.id}')" class="p-1.5 bg-rose-100 text-rose-700 hover:bg-rose-200 rounded-lg" title="Hapus">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </td>
+                  ` : ''}
+                </tr>
+              `;
+            }).join('') : `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">Belum ada data dusun. Klik "Tambah Dusun" untuk memulai.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openDusunModal(id = null) {
+  const existing = id ? appState.dusun.find(d => d.id === id) : null;
+  showModal(existing ? 'Edit Data Dusun' : 'Tambah Dusun Baru', `
+    <form id="form-dusun" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Dusun *</label>
+        <input type="text" id="dusun-nama" required value="${existing ? escapeHTML(existing.nama) : ''}" placeholder="Contoh: Dusun Krajan"
+          class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Dusun (Opsional)</label>
+        <input type="text" id="dusun-kadus" value="${existing ? escapeHTML(existing.kadus || '') : ''}" placeholder="Nama Kadus"
+          class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold">Simpan Dusun</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('form-dusun').onsubmit = async (e) => {
+    e.preventDefault();
+    const nama = document.getElementById('dusun-nama').value.trim();
+    const kadus = document.getElementById('dusun-kadus').value.trim();
+    if (!nama) return;
+    if (existing) {
+      const oldName = existing.nama;
+      existing.nama = nama;
+      existing.kadus = kadus;
+      appState.penduduk.forEach(p => { if (p.dusun === oldName) p.dusun = nama; });
+      appState.kk.forEach(k => { if (k.dusun === oldName) k.dusun = nama; });
+      await saveState(`Mengedit dusun: ${nama}`);
+      showToast('Data dusun berhasil diperbarui!');
+    } else {
+      if (appState.dusun.some(d => d.nama.toLowerCase() === nama.toLowerCase())) {
+        showToast('Nama dusun sudah terdaftar!', true);
+        return;
+      }
+      appState.dusun.push({ id: 'dsn_' + Date.now(), nama, kadus });
+      await saveState(`Menambah dusun baru: ${nama}`);
+      showToast('Dusun baru berhasil ditambahkan!');
+    }
+    closeModal();
+    renderTab('dusun');
+  };
+}
+
+async function deleteDusun(id) {
+  const d = appState.dusun.find(x => x.id === id);
+  if (!d) return;
+  const ok = await askConfirm(`Hapus ${d.nama}? Pastikan tidak ada penduduk aktif yang masih tercatat di dusun ini.`);
+  if (!ok) return;
+  appState.dusun = appState.dusun.filter(x => x.id !== id);
+  await saveState(`Menghapus dusun: ${d.nama}`);
+  showToast('Dusun telah dihapus.');
+  renderTab('dusun');
+}
+
+// ============================================================================
+// 6. MENU DATA PENDUDUK
+// ============================================================================
+let pendudukPage = 1;
+const PENDUDUK_PER_PAGE = 15;
+let pendudukFilterSearch = '';
+let pendudukFilterDusun = '';
+let pendudukFilterStatus = 'Aktif';
+
+function renderPenduduk(el) {
+  let list = appState.penduduk.filter(p => {
+    const matchSearch = !pendudukFilterSearch ||
+      p.nama.toLowerCase().includes(pendudukFilterSearch.toLowerCase()) ||
+      p.nik.includes(pendudukFilterSearch) ||
+      p.noKK.includes(pendudukFilterSearch);
+    const matchDusun = !pendudukFilterDusun || p.dusun === pendudukFilterDusun;
+    const matchStatus = !pendudukFilterStatus || p.statusKependudukan === pendudukFilterStatus;
+    return matchSearch && matchDusun && matchStatus;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(list.length / PENDUDUK_PER_PAGE));
+  if (pendudukPage > totalPages) pendudukPage = totalPages;
+  const paged = list.slice((pendudukPage - 1) * PENDUDUK_PER_PAGE, pendudukPage * PENDUDUK_PER_PAGE);
+
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-emerald-950">Data Penduduk Desa</h2>
+        <p class="text-xs text-slate-500">Total ditampilkan: <b>${list.length}</b> jiwa</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportPendudukExcel()" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Excel
+        </button>
+        ${canEdit() ? `
+          <label class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Excel
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importPendudukExcel(event)" />
+          </label>
+          <button onclick="openPendudukModal()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i data-lucide="user-plus" class="w-4 h-4 text-amber-400"></i> Tambah Penduduk
+          </button>
+        ` : ''}
+      </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3">
+      <input type="text" id="p-search" value="${escapeHTML(pendudukFilterSearch)}" placeholder="Cari NIK, No KK, atau Nama..."
+        class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs" />
+      <select id="p-dusun" class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs">
+        <option value="">-- Semua Dusun --</option>
+        ${appState.dusun.map(d => `<option value="${escapeHTML(d.nama)}" ${pendudukFilterDusun === d.nama ? 'selected' : ''}>${escapeHTML(d.nama)}</option>`).join('')}
+      </select>
+      <select id="p-status" class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs">
+        <option value="">-- Semua Status --</option>
+        <option value="Aktif" ${pendudukFilterStatus === 'Aktif' ? 'selected' : ''}>Aktif</option>
+        <option value="Pindah Keluar" ${pendudukFilterStatus === 'Pindah Keluar' ? 'selected' : ''}>Pindah Keluar</option>
+        <option value="Meninggal" ${pendudukFilterStatus === 'Meninggal' ? 'selected' : ''}>Meninggal</option>
+      </select>
+      <button onclick="printPendudukList()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Daftar
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-emerald-950 text-white uppercase">
+            <tr>
+              <th class="py-3 px-3">No</th>
+              <th class="py-3 px-3">NIK / No. KK</th>
+              <th class="py-3 px-3">Nama Lengkap</th>
+              <th class="py-3 px-3">L/P & Umur</th>
+              <th class="py-3 px-3">Hubungan KK</th>
+              <th class="py-3 px-3">Pekerjaan</th>
+              <th class="py-3 px-3">Dusun / RT-RW</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${paged.length ? paged.map((p, idx) => {
+              const umur = calculateAge(p.tanggalLahir);
+              const badgeColor = p.statusKependudukan === 'Aktif' ? 'bg-emerald-100 text-emerald-800' :
+                (p.statusKependudukan === 'Meninggal' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3">${(pendudukPage - 1) * PENDUDUK_PER_PAGE + idx + 1}</td>
+                  <td class="py-2.5 px-3 font-mono">
+                    <div class="font-bold text-slate-900">${escapeHTML(p.nik)}</div>
+                    <div class="text-[11px] text-slate-500">KK: ${escapeHTML(p.noKK)}</div>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <div class="font-bold text-emerald-950">${escapeHTML(p.nama)}</div>
+                    <div class="text-[11px] text-slate-500">${escapeHTML(p.tempatLahir)}, ${escapeHTML(p.tanggalLahir)}</div>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <div>${p.jenisKelamin === 'Laki-laki' ? 'L' : 'P'} (${umur} th)</div>
+                    <div class="text-[11px] text-slate-500">${escapeHTML(p.agama)}</div>
+                  </td>
+                  <td class="py-2.5 px-3">${escapeHTML(p.hubungan)}</td>
+                  <td class="py-2.5 px-3">${escapeHTML(p.pekerjaan)}</td>
+                  <td class="py-2.5 px-3">${escapeHTML(p.dusun)}<br/><span class="text-[11px] text-slate-500">RT ${escapeHTML(p.rt)}/RW ${escapeHTML(p.rw)}</span></td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeColor}">${escapeHTML(p.statusKependudukan)}</span></td>
+                  <td class="py-2.5 px-3 text-center">
+                    <div class="inline-flex gap-1">
+                      <button onclick="printBiodataPenduduk('${p.id}')" class="p-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg" title="Cetak Biodata">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                      </button>
+                      ${canEdit() ? `
+                        <button onclick="openPendudukModal('${p.id}')" class="p-1.5 bg-amber-100 text-amber-800 hover:bg-amber-200 rounded-lg" title="Edit">
+                          <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deletePenduduk('${p.id}')" class="p-1.5 bg-rose-100 text-rose-700 hover:bg-rose-200 rounded-lg" title="Hapus">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      ` : ''}
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada data penduduk yang sesuai.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
+        <div>Halaman <b>${pendudukPage}</b> dari <b>${totalPages}</b></div>
+        <div class="flex gap-1.5">
+          <button onclick="changePendudukPage(-1)" ${pendudukPage <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border bg-white disabled:opacity-40">Sebelumnya</button>
+          <button onclick="changePendudukPage(1)" ${pendudukPage >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border bg-white disabled:opacity-40">Berikutnya</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('p-search').oninput = (e) => { pendudukFilterSearch = e.target.value; pendudukPage = 1; renderPenduduk(el); };
+  document.getElementById('p-dusun').onchange = (e) => { pendudukFilterDusun = e.target.value; pendudukPage = 1; renderPenduduk(el); };
+  document.getElementById('p-status').onchange = (e) => { pendudukFilterStatus = e.target.value; pendudukPage = 1; renderPenduduk(el); };
+}
+
+function changePendudukPage(delta) {
+  pendudukPage += delta;
+  renderTab('penduduk');
+}
+
+function openPendudukModal(id = null, presetKK = '') {
+  const p = id ? appState.penduduk.find(x => x.id === id) : null;
+  const presetKKObj = presetKK ? appState.kk.find(k => k.noKK === presetKK) : null;
+  const dusunOptions = appState.dusun.map(d => d.nama);
+  if (p && p.dusun && !dusunOptions.includes(p.dusun)) dusunOptions.push(p.dusun);
+
+  showModal(p ? 'Edit Data Penduduk' : 'Formulir Input Data Penduduk', `
+    <form id="form-penduduk" class="space-y-3 text-xs">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold mb-1">Nomor KK (16 Digit) *</label>
+          <input type="text" id="fp-nokk" required maxlength="16" pattern="\\d{16}" title="Harus 16 digit angka"
+            value="${p ? escapeHTML(p.noKK) : escapeHTML(presetKK)}" placeholder="16 digit Nomor KK"
+            class="w-full px-3 py-2 border rounded-xl font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">NIK (16 Digit) *</label>
+          <input type="text" id="fp-nik" required maxlength="16" pattern="\\d{16}" title="Harus 16 digit angka"
+            value="${p ? escapeHTML(p.nik) : ''}" placeholder="16 digit NIK"
+            class="w-full px-3 py-2 border rounded-xl font-mono" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block font-semibold mb-1">Nama Lengkap *</label>
+          <input type="text" id="fp-nama" required value="${p ? escapeHTML(p.nama) : ''}" placeholder="Nama lengkap sesuai KTP/KK"
+            class="w-full px-3 py-2 border rounded-xl uppercase" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Tempat Lahir *</label>
+          <input type="text" id="fp-tmplahir" required value="${p ? escapeHTML(p.tempatLahir) : ''}" class="w-full px-3 py-2 border rounded-xl" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block font-semibold mb-1">Tanggal Lahir *</label>
+            <input type="date" id="fp-tgllahir" required value="${p ? escapeHTML(p.tanggalLahir) : ''}" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Umur (Auto)</label>
+            <input type="text" id="fp-umur-preview" readonly value="${p ? calculateAge(p.tanggalLahir) + ' th' : '0 th'}"
+              class="w-full px-2 py-2 border rounded-xl bg-slate-100 text-center font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Jenis Kelamin *</label>
+          <select id="fp-jk" required class="w-full px-3 py-2 border rounded-xl">
+            <option value="Laki-laki" ${p?.jenisKelamin === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+            <option value="Perempuan" ${p?.jenisKelamin === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Status Perkawinan *</label>
+          <select id="fp-kawin" required class="w-full px-3 py-2 border rounded-xl">
+            ${['Belum Kawin', 'Kawin', 'Cerai Hidup', 'Cerai Mati'].map(s => `<option value="${s}" ${p?.statusPerkawinan === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Hubungan Dalam Keluarga *</label>
+          <select id="fp-hubungan" required class="w-full px-3 py-2 border rounded-xl">
+            ${['Kepala Keluarga', 'Istri', 'Anak', 'Menantu', 'Cucu', 'Orang Tua', 'Mertua', 'Famili Lain'].map(h => `<option value="${h}" ${p?.hubungan === h ? 'selected' : ''}>${h}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Agama *</label>
+          <select id="fp-agama" required class="w-full px-3 py-2 border rounded-xl">
+            ${['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'].map(a => `<option value="${a}" ${p?.agama === a ? 'selected' : ''}>${a}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Pendidikan Terakhir *</label>
+          <select id="fp-pendidikan" required class="w-full px-3 py-2 border rounded-xl">
+            ${['Tidak/Belum Sekolah', 'Belum Tamat SD', 'Tamat SD/Sederajat', 'SLTP/Sederajat', 'SLTA/Sederajat', 'Diploma I/II', 'Akademi/Diploma III', 'Diploma IV/Strata I', 'Strata II', 'Strata III'].map(ed => `<option value="${ed}" ${p?.pendidikan === ed ? 'selected' : ''}>${ed}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Pekerjaan *</label>
+          <select id="fp-pekerjaan" required class="w-full px-3 py-2 border rounded-xl">
+            ${appState.pekerjaanList.map(j => `<option value="${escapeHTML(j)}" ${p?.pekerjaan === j ? 'selected' : ''}>${escapeHTML(j)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block font-semibold mb-1">Alamat Lengkap *</label>
+          <input type="text" id="fp-alamat" required value="${p ? escapeHTML(p.alamat) : (presetKKObj ? escapeHTML(presetKKObj.alamat) : '')}" placeholder="Nama jalan / blok / kampung"
+            class="w-full px-3 py-2 border rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Dusun *</label>
+          <select id="fp-dusun" required class="w-full px-3 py-2 border rounded-xl">
+            <option value="">-- Pilih Dusun --</option>
+            ${dusunOptions.map(d => `<option value="${escapeHTML(d)}" ${(p?.dusun || presetKKObj?.dusun) === d ? 'selected' : ''}>${escapeHTML(d)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold mb-1">RT *</label>
+            <input type="text" id="fp-rt" required maxlength="3" value="${p ? escapeHTML(p.rt) : (presetKKObj ? escapeHTML(presetKKObj.rt) : '001')}" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">RW *</label>
+            <input type="text" id="fp-rw" required maxlength="3" value="${p ? escapeHTML(p.rw) : (presetKKObj ? escapeHTML(presetKKObj.rw) : '001')}" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Status Kependudukan *</label>
+          <select id="fp-status" required class="w-full px-3 py-2 border rounded-xl">
+            ${['Aktif', 'Pindah Keluar', 'Meninggal'].map(st => `<option value="${st}" ${p?.statusKependudukan === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Nomor Telepon (Opsional)</label>
+          <input type="text" id="fp-telp" value="${p ? escapeHTML(p.telepon || '') : ''}" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border rounded-xl" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border font-semibold">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold">SIMPAN DATA</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById('fp-tgllahir').onchange = (e) => {
+    document.getElementById('fp-umur-preview').value = calculateAge(e.target.value) + ' th';
+  };
+
+  document.getElementById('form-penduduk').onsubmit = async (e) => {
+    e.preventDefault();
+    const noKK = document.getElementById('fp-nokk').value.trim();
+    const nik = document.getElementById('fp-nik').value.trim();
+    if (!/^\d{16}$/.test(nik) || !/^\d{16}$/.test(noKK)) {
+      showToast('NIK dan Nomor KK wajib tepat 16 digit angka!', true);
+      return;
+    }
+    const statusKependudukan = document.getElementById('fp-status').value;
+    const dup = appState.penduduk.find(x => x.nik === nik && x.id !== id && x.statusKependudukan === 'Aktif');
+    if (dup && statusKependudukan === 'Aktif') {
+      showToast(`NIK ${nik} sudah terdaftar aktif atas nama ${dup.nama}!`, true);
+      return;
+    }
+
+    const record = {
+      id: p ? p.id : 'p_' + Date.now(),
+      noKK,
+      nik,
+      nama: document.getElementById('fp-nama').value.trim().toUpperCase(),
+      tempatLahir: document.getElementById('fp-tmplahir').value.trim(),
+      tanggalLahir: document.getElementById('fp-tgllahir').value,
+      jenisKelamin: document.getElementById('fp-jk').value,
+      statusPerkawinan: document.getElementById('fp-kawin').value,
+      hubungan: document.getElementById('fp-hubungan').value,
+      agama: document.getElementById('fp-agama').value,
+      pendidikan: document.getElementById('fp-pendidikan').value,
+      pekerjaan: document.getElementById('fp-pekerjaan').value,
+      alamat: document.getElementById('fp-alamat').value.trim(),
+      dusun: document.getElementById('fp-dusun').value,
+      rt: document.getElementById('fp-rt').value.trim(),
+      rw: document.getElementById('fp-rw').value.trim(),
+      statusKependudukan,
+      telepon: document.getElementById('fp-telp').value.trim()
+    };
+
+    if (p) {
+      const idx = appState.penduduk.findIndex(x => x.id === id);
+      appState.penduduk[idx] = record;
+      await saveState(`Mengedit data penduduk: ${record.nama} (${record.nik})`);
+      showToast('Data penduduk berhasil diperbarui!');
+    } else {
+      appState.penduduk.push(record);
+      await saveState(`Menambah penduduk baru: ${record.nama} (${record.nik})`);
+      showToast('Penduduk baru berhasil disimpan!');
+    }
+    syncKKFromPenduduk(noKK);
+    await saveState();
+    closeModal();
+    renderTab(currentTab);
+  };
+}
+
+async function deletePenduduk(id) {
+  const p = appState.penduduk.find(x => x.id === id);
+  if (!p) return;
+  const ok = await askConfirm(`Yakin ingin menghapus data penduduk ${p.nama} (NIK: ${p.nik}) secara permanen?`);
+  if (!ok) return;
+  appState.penduduk = appState.penduduk.filter(x => x.id !== id);
+  await saveState(`Menghapus data penduduk: ${p.nama} (${p.nik})`);
+  showToast('Data penduduk berhasil dihapus.');
+  renderTab(currentTab);
+}
+
+function exportPendudukExcel() {
+  const rows = appState.penduduk.map((p, i) => ({
+    No: i + 1,
+    'Nomor KK': p.noKK,
+    NIK: p.nik,
+    'Nama Lengkap': p.nama,
+    'Tempat Lahir': p.tempatLahir,
+    'Tanggal Lahir': p.tanggalLahir,
+    Umur: calculateAge(p.tanggalLahir),
+    'Jenis Kelamin': p.jenisKelamin,
+    'Status Perkawinan': p.statusPerkawinan,
+    Hubungan: p.hubungan,
+    Agama: p.agama,
+    Pendidikan: p.pendidikan,
+    Pekerjaan: p.pekerjaan,
+    Alamat: p.alamat,
+    Dusun: p.dusun,
+    RT: p.rt,
+    RW: p.rw,
+    Status: p.statusKependudukan,
+    Telepon: p.telepon || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Data Penduduk');
+  XLSX.writeFile(wb, `Data_Penduduk_${appState.settings.namaDesa.replace(/\s+/g, '_')}.xlsx`);
+  showToast('File Excel berhasil diunduh!');
+}
+
+function importPendudukExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'binary' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(sheet);
+      let imported = 0;
+      data.forEach(row => {
+        const nik = String(row['NIK'] || row['nik'] || '').trim();
+        const noKK = String(row['Nomor KK'] || row['No KK'] || row['noKK'] || '').trim();
+        const nama = String(row['Nama Lengkap'] || row['Nama'] || row['nama'] || '').trim().toUpperCase();
+        if (/^\d{16}$/.test(nik) && /^\d{16}$/.test(noKK) && nama) {
+          if (!appState.penduduk.some(x => x.nik === nik && x.statusKependudukan === 'Aktif')) {
+            const dusun = String(row['Dusun'] || '').trim();
+            if (dusun && !appState.dusun.some(d => d.nama === dusun)) {
+              appState.dusun.push({ id: 'dsn_' + Date.now() + Math.random(), nama: dusun, kadus: '' });
+            }
+            appState.penduduk.push({
+              id: 'p_' + Date.now() + Math.random(),
+              noKK,
+              nik,
+              nama,
+              tempatLahir: String(row['Tempat Lahir'] || '-'),
+              tanggalLahir: String(row['Tanggal Lahir'] || '2000-01-01'),
+              jenisKelamin: String(row['Jenis Kelamin'] || 'Laki-laki'),
+              statusPerkawinan: String(row['Status Perkawinan'] || 'Belum Kawin'),
+              hubungan: String(row['Hubungan'] || 'Kepala Keluarga'),
+              agama: String(row['Agama'] || 'Islam'),
+              pendidikan: String(row['Pendidikan'] || 'SLTA/Sederajat'),
+              pekerjaan: String(row['Pekerjaan'] || 'Belum bekerja'),
+              alamat: String(row['Alamat'] || '-'),
+              dusun,
+              rt: String(row['RT'] || '001'),
+              rw: String(row['RW'] || '001'),
+              statusKependudukan: String(row['Status'] || 'Aktif'),
+              telepon: String(row['Telepon'] || '')
+            });
+            syncKKFromPenduduk(noKK);
+            imported++;
+          }
+        }
+      });
+      await saveState(`Import Excel: ${imported} data penduduk berhasil masuk`);
+      showToast(`Berhasil mengimpor ${imported} data penduduk valid.`);
+      renderTab('penduduk');
+    } catch (err) {
+      showToast('Gagal membaca file Excel. Pastikan format kolom sesuai.', true);
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+// ============================================================================
+// 7. MENU DATA KARTU KELUARGA (KK) + CETAK PDF KK
+// ============================================================================
+let kkSearch = '';
+
+function renderKK(el) {
+  const active = getActivePenduduk();
+  const allNoKK = [...new Set([...appState.kk.map(k => k.noKK), ...active.map(p => p.noKK)])];
+  const kkList = allNoKK.map(noKK => {
+    const members = active.filter(p => p.noKK === noKK);
+    const meta = appState.kk.find(k => k.noKK === noKK);
+    const kepala = members.find(m => m.hubungan === 'Kepala Keluarga') || members[0];
+    return {
+      noKK,
+      kepalaKeluarga: kepala ? kepala.nama : (meta?.kepalaKeluarga || '-'),
+      alamat: kepala ? kepala.alamat : (meta?.alamat || '-'),
+      dusun: kepala ? kepala.dusun : (meta?.dusun || '-'),
+      rt: kepala ? kepala.rt : (meta?.rt || '-'),
+      rw: kepala ? kepala.rw : (meta?.rw || '-'),
+      jumlahAnggota: members.length,
+      members
+    };
+  }).filter(k => !kkSearch || k.noKK.includes(kkSearch) || k.kepalaKeluarga.toLowerCase().includes(kkSearch.toLowerCase()));
+
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-emerald-950">Data Kartu Keluarga (KK)</h2>
+        <p class="text-xs text-slate-500">Total Kartu Keluarga terdaftar: <b>${kkList.length}</b> KK</p>
+      </div>
+      ${canEdit() ? `
+        <button onclick="openPendudukModal()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-amber-400"></i> Tambah KK / Kepala Keluarga
+        </button>
+      ` : ''}
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+      <input type="text" id="kk-search-input" value="${escapeHTML(kkSearch)}" placeholder="Cari Nomor KK atau Nama Kepala Keluarga..."
+        class="w-full md:w-96 px-3.5 py-2 border border-slate-300 rounded-xl text-xs" />
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-emerald-950 text-white uppercase">
+            <tr>
+              <th class="py-3 px-4">No</th>
+              <th class="py-3 px-4">Nomor KK</th>
+              <th class="py-3 px-4">Nama Kepala Keluarga</th>
+              <th class="py-3 px-4">Alamat & RT/RW</th>
+              <th class="py-3 px-4">Dusun</th>
+              <th class="py-3 px-4 text-center">Anggota</th>
+              <th class="py-3 px-4 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${kkList.length ? kkList.map((k, i) => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-3 px-4">${i + 1}</td>
+                <td class="py-3 px-4 font-mono font-bold text-slate-900">${escapeHTML(k.noKK)}</td>
+                <td class="py-3 px-4 font-bold text-emerald-900">${escapeHTML(k.kepalaKeluarga)}</td>
+                <td class="py-3 px-4">${escapeHTML(k.alamat)} (RT ${escapeHTML(k.rt)}/RW ${escapeHTML(k.rw)})</td>
+                <td class="py-3 px-4">${escapeHTML(k.dusun)}</td>
+                <td class="py-3 px-4 text-center"><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">${k.jumlahAnggota} Jiwa</span></td>
+                <td class="py-3 px-4 text-center">
+                  <div class="inline-flex gap-1.5">
+                    <button onclick="viewDetailKK('${k.noKK}')" class="px-2.5 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-[11px] font-semibold">
+                      Detail KK
+                    </button>
+                    <button onclick="downloadPDFKK('${k.noKK}')" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-semibold flex items-center gap-1">
+                      <i data-lucide="file-down" class="w-3 h-3"></i> PDF
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data Kartu Keluarga.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  document.getElementById('kk-search-input').oninput = (e) => { kkSearch = e.target.value; renderKK(el); };
+}
+
+function viewDetailKK(noKK) {
+  const members = getActivePenduduk().filter(p => p.noKK === noKK);
+  const kepala = members.find(m => m.hubungan === 'Kepala Keluarga') || members[0];
+  showModal(`Detail Kartu Keluarga: ${noKK}`, `
+    <div class="space-y-4 text-xs">
+      <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div><span class="text-slate-500">Nomor KK:</span> <b class="font-mono">${escapeHTML(noKK)}</b></div>
+        <div><span class="text-slate-500">Kepala Keluarga:</span> <b>${escapeHTML(kepala?.nama || '-')}</b></div>
+        <div><span class="text-slate-500">Dusun:</span> <b>${escapeHTML(kepala?.dusun || '-')}</b></div>
+        <div><span class="text-slate-500">Alamat / RT-RW:</span> <b>${escapeHTML(kepala?.alamat || '-')} (RT ${escapeHTML(kepala?.rt || '-')}/RW ${escapeHTML(kepala?.rw || '-')})</b></div>
+      </div>
+
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div class="font-bold text-emerald-950">Daftar Anggota Keluarga (${members.length} Orang)</div>
+        <div class="flex gap-2">
+          ${canEdit() ? `
+            <button onclick="closeModal(); openPendudukModal(null, '${noKK}')" class="bg-emerald-800 text-white px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Anggota
+            </button>
+          ` : ''}
+          <button onclick="downloadPDFKK('${noKK}')" class="bg-amber-600 text-white px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Cetak PDF KK
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border rounded-xl">
+        <table class="w-full text-left">
+          <thead class="bg-emerald-950 text-white">
+            <tr>
+              <th class="py-2 px-2.5">No</th>
+              <th class="py-2 px-2.5">NIK</th>
+              <th class="py-2 px-2.5">Nama Lengkap</th>
+              <th class="py-2 px-2.5">L/P</th>
+              <th class="py-2 px-2.5">Hubungan</th>
+              <th class="py-2 px-2.5">Pekerjaan</th>
+              ${canEdit() ? '<th class="py-2 px-2.5 text-center">Aksi</th>' : ''}
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            ${members.map((m, i) => `
+              <tr>
+                <td class="py-2 px-2.5">${i + 1}</td>
+                <td class="py-2 px-2.5 font-mono">${escapeHTML(m.nik)}</td>
+                <td class="py-2 px-2.5 font-semibold">${escapeHTML(m.nama)}</td>
+                <td class="py-2 px-2.5">${m.jenisKelamin === 'Laki-laki' ? 'L' : 'P'}</td>
+                <td class="py-2 px-2.5">${escapeHTML(m.hubungan)}</td>
+                <td class="py-2 px-2.5">${escapeHTML(m.pekerjaan)}</td>
+                ${canEdit() ? `
+                  <td class="py-2 px-2.5 text-center">
+                    <button onclick="closeModal(); openPendudukModal('${m.id}')" class="text-amber-700 font-semibold hover:underline mr-2">Edit</button>
+                    <button onclick="closeModal(); deletePenduduk('${m.id}')" class="text-rose-600 font-semibold hover:underline">Hapus</button>
+                  </td>
+                ` : ''}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `);
+}
+
+function downloadPDFKK(noKK) {
+  const members = getActivePenduduk().filter(p => p.noKK === noKK);
+  const kepala = members.find(m => m.hubungan === 'Kepala Keluarga') || members[0];
+  const headers = [['No', 'NIK', 'Nama Lengkap', 'L/P', 'TTL', 'Hubungan', 'Pendidikan', 'Pekerjaan']];
+  const rows = members.map((m, i) => [
+    i + 1,
+    m.nik,
+    m.nama,
+    m.jenisKelamin === 'Laki-laki' ? 'L' : 'P',
+    `${m.tempatLahir}, ${m.tanggalLahir}`,
+    m.hubungan,
+    m.pendidikan,
+    m.pekerjaan
+  ]);
+  generateFormalPDF(
+    `DATA KARTU KELUARGA (NO. KK: ${noKK})`,
+    `Kepala Keluarga: ${kepala?.nama || '-'} | Dusun: ${kepala?.dusun || '-'} | RT ${kepala?.rt || '-'}/RW ${kepala?.rw || '-'}`,
+    headers,
+    rows,
+    `KK_${noKK}.pdf`
+  );
+}
+
+// ============================================================================
+// 8. MENU MUTASI PENDUDUK (Masuk, Keluar, Meninggal)
+// ============================================================================
+function renderMutasi(el) {
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-emerald-950">Mutasi Penduduk Desa</h2>
+        <p class="text-xs text-slate-500">Pencatatan warga masuk, pindah keluar, dan kematian otomatis memperbarui penduduk aktif</p>
+      </div>
+      ${canEdit() ? `
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openMutasiModal('Masuk')" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Warga Masuk
+          </button>
+          <button onclick="openMutasiModal('Keluar')" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="user-minus" class="w-3.5 h-3.5"></i> + Warga Keluar
+          </button>
+          <button onclick="openMutasiModal('Meninggal')" class="bg-rose-700 hover:bg-rose-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="heart-off" class="w-3.5 h-3.5"></i> + Warga Meninggal
+          </button>
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-emerald-950 text-white uppercase">
+            <tr>
+              <th class="py-3 px-3">No</th>
+              <th class="py-3 px-3">Jenis Mutasi</th>
+              <th class="py-3 px-3">Tanggal</th>
+              <th class="py-3 px-3">NIK / No. KK</th>
+              <th class="py-3 px-3">Nama Lengkap</th>
+              <th class="py-3 px-3">Dusun</th>
+              <th class="py-3 px-3">Detail / Alasan / Alamat</th>
+              <th class="py-3 px-3">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${appState.mutasi.length ? appState.mutasi.map((m, i) => {
+              const badge = m.jenis === 'Masuk' ? 'bg-teal-100 text-teal-800' :
+                (m.jenis === 'Keluar' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3">${i + 1}</td>
+                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${badge}">${escapeHTML(m.jenis)}</span></td>
+                  <td class="py-2.5 px-3">${escapeHTML(m.tanggal)}</td>
+                  <td class="py-2.5 px-3 font-mono">${escapeHTML(m.nik)}<br/><span class="text-slate-400">KK: ${escapeHTML(m.noKK || '-')}</span></td>
+                  <td class="py-2.5 px-3 font-bold">${escapeHTML(m.nama)}</td>
+                  <td class="py-2.5 px-3">${escapeHTML(m.dusun)}</td>
+                  <td class="py-2.5 px-3">${escapeHTML(m.detail || '-')}</td>
+                  <td class="py-2.5 px-3">${escapeHTML(m.keterangan || '-')}</td>
+                </tr>
+              `;
+            }).join('') : `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada riwayat mutasi penduduk.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openMutasiModal(jenis) {
+  const dusunOpts = appState.dusun.map(d => `<option value="${escapeHTML(d.nama)}">${escapeHTML(d.nama)}</option>`).join('');
+  if (jenis === 'Masuk') {
+    showModal('Catat Warga Masuk (Pindah Datang)', `
+      <form id="form-mutasi-masuk" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">NIK (16 Digit) *</label><input type="text" id="mm-nik" required maxlength="16" pattern="\\d{16}" class="w-full px-3 py-2 border rounded-xl font-mono" /></div>
+          <div><label class="block font-semibold mb-1">Nomor KK (16 Digit) *</label><input type="text" id="mm-nokk" required maxlength="16" pattern="\\d{16}" class="w-full px-3 py-2 border rounded-xl font-mono" /></div>
+          <div class="md:col-span-2"><label class="block font-semibold mb-1">Nama Lengkap *</label><input type="text" id="mm-nama" required class="w-full px-3 py-2 border rounded-xl uppercase" /></div>
+          <div><label class="block font-semibold mb-1">Jenis Kelamin *</label><select id="mm-jk" class="w-full px-3 py-2 border rounded-xl"><option>Laki-laki</option><option>Perempuan</option></select></div>
+          <div><label class="block font-semibold mb-1">Tanggal Lahir *</label><input type="date" id="mm-tgllahir" required class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Alamat Asal *</label><input type="text" id="mm-asal" required class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Dusun Tujuan *</label><select id="mm-dusun" required class="w-full px-3 py-2 border rounded-xl">${dusunOpts}</select></div>
+          <div><label class="block font-semibold mb-1">Tanggal Masuk *</label><input type="date" id="mm-tgl" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Keterangan</label><input type="text" id="mm-ket" class="w-full px-3 py-2 border rounded-xl" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-teal-700 text-white rounded-xl font-semibold">Simpan Warga Masuk</button>
+        </div>
+      </form>
+    `);
+    document.getElementById('form-mutasi-masuk').onsubmit = async (e) => {
+      e.preventDefault();
+      const nik = document.getElementById('mm-nik').value.trim();
+      const noKK = document.getElementById('mm-nokk').value.trim();
+      const nama = document.getElementById('mm-nama').value.trim().toUpperCase();
+      const dusun = document.getElementById('mm-dusun').value;
+      const asal = document.getElementById('mm-asal').value.trim();
+      const tanggal = document.getElementById('mm-tgl').value;
+      const keterangan = document.getElementById('mm-ket').value.trim();
+
+      if (appState.penduduk.some(x => x.nik === nik && x.statusKependudukan === 'Aktif')) {
+        showToast('NIK sudah terdaftar sebagai penduduk aktif!', true);
+        return;
+      }
+      appState.penduduk.push({
+        id: 'p_' + Date.now(),
+        noKK, nik, nama,
+        tempatLahir: '-',
+        tanggalLahir: document.getElementById('mm-tgllahir').value,
+        jenisKelamin: document.getElementById('mm-jk').value,
+        statusPerkawinan: 'Kawin',
+        hubungan: 'Kepala Keluarga',
+        agama: 'Islam',
+        pendidikan: 'SLTA/Sederajat',
+        pekerjaan: 'Wiraswasta',
+        alamat: dusun,
+        dusun, rt: '001', rw: '001',
+        statusKependudukan: 'Aktif',
+        telepon: ''
+      });
+      syncKKFromPenduduk(noKK);
+      appState.mutasi.unshift({
+        id: 'mut_' + Date.now(),
+        jenis: 'Masuk', nik, noKK, nama, dusun, tanggal,
+        detail: `Asal: ${asal}`, keterangan
+      });
+      await saveState(`Mutasi warga masuk: ${nama} (${nik})`);
+      showToast('Mutasi warga masuk berhasil dicatat!');
+      closeModal();
+      renderTab('mutasi');
+    };
+  } else if (jenis === 'Keluar') {
+    showModal('Catat Warga Keluar (Pindah Keluar)', `
+      <form id="form-mutasi-keluar" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Pilih Penduduk Aktif *</label>
+          <select id="mk-select" required class="w-full px-3 py-2 border rounded-xl">
+            <option value="">-- Pilih Penduduk Aktif --</option>
+            ${getActivePenduduk().map(p => `<option value="${p.id}">${escapeHTML(p.nik)} - ${escapeHTML(p.nama)} (${escapeHTML(p.dusun)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Alamat Tujuan *</label><input type="text" id="mk-tujuan" required class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Tanggal Keluar *</label><input type="date" id="mk-tgl" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Alasan Pindah *</label><input type="text" id="mk-alasan" required placeholder="Pekerjaan / Ikut Keluarga / dll" class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Keterangan</label><input type="text" id="mk-ket" class="w-full px-3 py-2 border rounded-xl" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-amber-600 text-white rounded-xl font-semibold">Simpan Warga Keluar</button>
+        </div>
+      </form>
+    `);
+    document.getElementById('form-mutasi-keluar').onsubmit = async (e) => {
+      e.preventDefault();
+      const pid = document.getElementById('mk-select').value;
+      const p = appState.penduduk.find(x => x.id === pid);
+      if (!p) { showToast('Pilih penduduk terlebih dahulu!', true); return; }
+      p.statusKependudukan = 'Pindah Keluar';
+      appState.mutasi.unshift({
+        id: 'mut_' + Date.now(),
+        jenis: 'Keluar',
+        nik: p.nik,
+        noKK: p.noKK,
+        nama: p.nama,
+        dusun: p.dusun,
+        tanggal: document.getElementById('mk-tgl').value,
+        detail: `Tujuan: ${document.getElementById('mk-tujuan').value} | Alasan: ${document.getElementById('mk-alasan').value}`,
+        keterangan: document.getElementById('mk-ket').value
+      });
+      await saveState(`Mutasi warga keluar: ${p.nama} (${p.nik})`);
+      showToast('Mutasi warga keluar berhasil dicatat!');
+      closeModal();
+      renderTab('mutasi');
+    };
+  } else {
+    showModal('Catat Warga Meninggal Dunia', `
+      <form id="form-mutasi-mati" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Pilih Penduduk Aktif *</label>
+          <select id="md-select" required class="w-full px-3 py-2 border rounded-xl">
+            <option value="">-- Pilih Penduduk Aktif --</option>
+            ${getActivePenduduk().map(p => `<option value="${p.id}">${escapeHTML(p.nik)} - ${escapeHTML(p.nama)} (${calculateAge(p.tanggalLahir)} th)</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Tanggal Meninggal *</label><input type="date" id="md-tgl" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div><label class="block font-semibold mb-1">Keterangan / Penyebab</label><input type="text" id="md-ket" placeholder="Sakit / Usia Lanjut / dll" class="w-full px-3 py-2 border rounded-xl" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-rose-700 text-white rounded-xl font-semibold">Simpan Data Kematian</button>
+        </div>
+      </form>
+    `);
+    document.getElementById('form-mutasi-mati').onsubmit = async (e) => {
+      e.preventDefault();
+      const pid = document.getElementById('md-select').value;
+      const p = appState.penduduk.find(x => x.id === pid);
+      if (!p) return;
+      const umurMati = calculateAge(p.tanggalLahir);
+      p.statusKependudukan = 'Meninggal';
+      appState.mutasi.unshift({
+        id: 'mut_' + Date.now(),
+        jenis: 'Meninggal',
+        nik: p.nik,
+        noKK: p.noKK,
+        nama: p.nama,
+        jenisKelamin: p.jenisKelamin,
+        umurMeninggal: umurMati,
+        dusun: p.dusun,
+        tanggal: document.getElementById('md-tgl').value,
+        detail: `${p.jenisKelamin}, Umur saat meninggal: ${umurMati} tahun`,
+        keterangan: document.getElementById('md-ket').value
+      });
+      await saveState(`Mencatat kematian warga: ${p.nama} (${p.nik})`);
+      showToast('Data kematian warga berhasil dicatat!');
+      closeModal();
+      renderTab('mutasi');
+    };
+  }
+}
+
+// ============================================================================
+// 9. MENU DATA KELAHIRAN
+// ============================================================================
+function renderKelahiran(el) {
+  const tahun = appState.settings.tahunLaporan;
+  const lahirTahunIni = appState.kelahiran.filter(k => (k.tanggalLahir || '').startsWith(tahun));
+  const lCount = lahirTahunIni.filter(k => k.jenisKelamin === 'Laki-laki').length;
+  const pCount = lahirTahunIni.filter(k => k.jenisKelamin === 'Perempuan').length;
+
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-emerald-950">Data Kelahiran Penduduk</h2>
+        <p class="text-xs text-slate-500">Tahun ${escapeHTML(tahun)}: <b>${lahirTahunIni.length}</b> Kelahiran (Laki-laki: ${lCount}, Perempuan: ${pCount})</p>
+      </div>
+      ${canEdit() ? `
+        <button onclick="openKelahiranModal()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow">
+          <i data-lucide="baby" class="w-4 h-4 text-amber-400"></i> Catat Kelahiran Baru
+        </button>
+      ` : ''}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-emerald-950 text-white uppercase">
+            <tr>
+              <th class="py-3 px-3">No</th>
+              <th class="py-3 px-3">Nama Bayi</th>
+              <th class="py-3 px-3">L/P</th>
+              <th class="py-3 px-3">Tempat, Tanggal Lahir</th>
+              <th class="py-3 px-3">Nama Ayah & Ibu</th>
+              <th class="py-3 px-3">No. KK / NIK Bayi</th>
+              <th class="py-3 px-3">Dusun</th>
+              <th class="py-3 px-3">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${appState.kelahiran.length ? appState.kelahiran.map((k, i) => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3">${i + 1}</td>
+                <td class="py-2.5 px-3 font-bold text-emerald-950">${escapeHTML(k.namaBayi)}</td>
+                <td class="py-2.5 px-3">${k.jenisKelamin === 'Laki-laki' ? 'L' : 'P'}</td>
+                <td class="py-2.5 px-3">${escapeHTML(k.tempatLahir)}, ${escapeHTML(k.tanggalLahir)}</td>
+                <td class="py-2.5 px-3">Ayah: ${escapeHTML(k.namaAyah)}<br/>Ibu: ${escapeHTML(k.namaIbu)}</td>
+                <td class="py-2.5 px-3 font-mono">KK: ${escapeHTML(k.noKK)}<br/>NIK: ${escapeHTML(k.nik || 'Proses')}</td>
+                <td class="py-2.5 px-3">${escapeHTML(k.dusun)}</td>
+                <td class="py-2.5 px-3">${escapeHTML(k.keterangan || '-')}</td>
+              </tr>
+            `).join('') : `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada data kelahiran tercatat.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openKelahiranModal() {
+  const dusunOpts = appState.dusun.map(d => `<option value="${escapeHTML(d.nama)}">${escapeHTML(d.nama)}</option>`).join('');
+  showModal('Formulir Pencatatan Kelahiran Bayi', `
+    <form id="form-kelahiran" class="space-y-3 text-xs">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="md:col-span-2"><label class="block font-semibold mb-1">Nama Bayi *</label><input type="text" id="kl-nama" required class="w-full px-3 py-2 border rounded-xl uppercase" /></div>
+        <div><label class="block font-semibold mb-1">Jenis Kelamin *</label><select id="kl-jk" class="w-full px-3 py-2 border rounded-xl"><option>Laki-laki</option><option>Perempuan</option></select></div>
+        <div><label class="block font-semibold mb-1">Tempat Lahir *</label><input type="text" id="kl-tmp" required class="w-full px-3 py-2 border rounded-xl" /></div>
+        <div><label class="block font-semibold mb-1">Tanggal Lahir *</label><input type="date" id="kl-tgl" required value="${new Date().toISOString().slice(0,10)}" class="w-full px-3 py-2 border rounded-xl" /></div>
+        <div><label class="block font-semibold mb-1">Nomor KK (16 Digit) *</label><input type="text" id="kl-nokk" required maxlength="16" pattern="\\d{16}" class="w-full px-3 py-2 border rounded-xl font-mono" /></div>
+        <div><label class="block font-semibold mb-1">Nama Ayah *</label><input type="text" id="kl-ayah" required class="w-full px-3 py-2 border rounded-xl" /></div>
+        <div><label class="block font-semibold mb-1">Nama Ibu *</label><input type="text" id="kl-ibu" required class="w-full px-3 py-2 border rounded-xl" /></div>
+        <div><label class="block font-semibold mb-1">NIK Bayi (Opsional, 16 digit jika ada)</label><input type="text" id="kl-nik" maxlength="16" class="w-full px-3 py-2 border rounded-xl font-mono" /></div>
+        <div><label class="block font-semibold mb-1">Dusun *</label><select id="kl-dusun" required class="w-full px-3 py-2 border rounded-xl">${dusunOpts}</select></div>
+        <div class="md:col-span-2"><label class="block font-semibold mb-1">Alamat *</label><input type="text" id="kl-alamat" required class="w-full px-3 py-2 border rounded-xl" /></div>
+        <div class="md:col-span-2"><label class="block font-semibold mb-1">Keterangan</label><input type="text" id="kl-ket" class="w-full px-3 py-2 border rounded-xl" /></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl">Batal</button>
+        <button type="submit" class="px-4 py-2 bg-emerald-800 text-white rounded-xl font-semibold">Simpan Kelahiran</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('form-kelahiran').onsubmit = async (e) => {
+    e.preventDefault();
+    const namaBayi = document.getElementById('kl-nama').value.trim().toUpperCase();
+    const jenisKelamin = document.getElementById('kl-jk').value;
+    const tempatLahir = document.getElementById('kl-tmp').value.trim();
+    const tanggalLahir = document.getElementById('kl-tgl').value;
+    const noKK = document.getElementById('kl-nokk').value.trim();
+    const nikInput = document.getElementById('kl-nik').value.trim();
+    const dusun = document.getElementById('kl-dusun').value;
+    const alamat = document.getElementById('kl-alamat').value.trim();
+
+    appState.kelahiran.unshift({
+      id: 'kl_' + Date.now(),
+      namaBayi, jenisKelamin, tempatLahir, tanggalLahir,
+      namaAyah: document.getElementById('kl-ayah').value.trim(),
+      namaIbu: document.getElementById('kl-ibu').value.trim(),
+      noKK, nik: nikInput, dusun, alamat,
+      keterangan: document.getElementById('kl-ket').value.trim()
+    });
+
+    if (/^\d{16}$/.test(nikInput) && !appState.penduduk.some(x => x.nik === nikInput && x.statusKependudukan === 'Aktif')) {
+      appState.penduduk.push({
+        id: 'p_' + Date.now(),
+        noKK, nik: nikInput, nama: namaBayi, tempatLahir, tanggalLahir,
+        jenisKelamin, statusPerkawinan: 'Belum Kawin', hubungan: 'Anak',
+        agama: 'Islam', pendidikan: 'Tidak/Belum Sekolah', pekerjaan: 'Belum bekerja',
+        alamat, dusun, rt: '001', rw: '001', statusKependudukan: 'Aktif', telepon: ''
+      });
+      syncKKFromPenduduk(noKK);
+    }
+
+    await saveState(`Mencatat kelahiran bayi: ${namaBayi}`);
+    showToast('Data kelahiran berhasil disimpan!');
+    closeModal();
+    renderTab('kelahiran');
+  };
+}
+
+// ============================================================================
+// 10. MENU DATA UMUR PENDUDUK
+// ============================================================================
+function renderUmur(el) {
+  const active = getActivePenduduk();
+  const rows = AGE_GROUPS.map(grp => {
+    const inGrp = active.filter(p => getAgeGroup(calculateAge(p.tanggalLahir)) === grp);
+    const l = inGrp.filter(p => p.jenisKelamin === 'Laki-laki').length;
+    const pr = inGrp.filter(p => p.jenisKelamin === 'Perempuan').length;
+    return { grp, l, pr, total: inGrp.length };
+  });
+
+  el.innerHTML = `
+    <div>
+      <h2 class="text-xl font-extrabold text-emerald-950">Data Kelompok Umur Penduduk</h2>
+      <p class="text-xs text-slate-500">Perhitungan umur otomatis berdasarkan tanggal lahir terhadap tanggal hari ini (${new Date().toLocaleDateString('id-ID')})</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-emerald-950 text-white text-xs uppercase">
+            <tr>
+              <th class="py-3 px-4">No</th>
+              <th class="py-3 px-4">Kategori Kelompok Umur</th>
+              <th class="py-3 px-4 text-right">Laki-Laki</th>
+              <th class="py-3 px-4 text-right">Perempuan</th>
+              <th class="py-3 px-4 text-right">Jumlah Total</th>
+              <th class="py-3 px-4 text-right">Persentase</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${rows.map((r, i) => {
+              const pct = active.length ? ((r.total / active.length) * 100).toFixed(1) : '0.0';
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-3 px-4">${i + 1}</td>
+                  <td class="py-3 px-4 font-bold text-emerald-900">${r.grp}</td>
+                  <td class="py-3 px-4 text-right">${r.l}</td>
+                  <td class="py-3 px-4 text-right">${r.pr}</td>
+                  <td class="py-3 px-4 text-right font-bold">${r.total}</td>
+                  <td class="py-3 px-4 text-right text-slate-500">${pct}%</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+          <tfoot class="bg-amber-50 font-extrabold text-emerald-950 border-t-2 border-emerald-900">
+            <tr>
+              <td colspan="2" class="py-3 px-4">TOTAL PENDUDUK AKTIF</td>
+              <td class="py-3 px-4 text-right">${active.filter(p => p.jenisKelamin === 'Laki-laki').length}</td>
+              <td class="py-3 px-4 text-right">${active.filter(p => p.jenisKelamin === 'Perempuan').length}</td>
+              <td class="py-3 px-4 text-right">${active.length}</td>
+              <td class="py-3 px-4 text-right">100%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 11. MENU DATA PEKERJAAN
+// ============================================================================
+function renderPekerjaan(el) {
+  const active = getActivePenduduk();
+  const dusunNames = appState.dusun.map(d => d.nama);
+
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-emerald-950">Data Pekerjaan Penduduk</h2>
+        <p class="text-xs text-slate-500">Rekapitulasi mata pencaharian penduduk per dusun</p>
+      </div>
+      ${canEdit() ? `
+        <button onclick="openAddJobModal()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow">
+          <i data-lucide="plus" class="w-4 h-4 text-amber-400"></i> Tambah Kategori Pekerjaan
+        </button>
+      ` : ''}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-emerald-950 text-white uppercase">
+            <tr>
+              <th class="py-3 px-3">No</th>
+              <th class="py-3 px-3">Jenis Pekerjaan</th>
+              ${dusunNames.map(dn => `<th class="py-3 px-3 text-right">${escapeHTML(dn)}</th>`).join('')}
+              <th class="py-3 px-3 text-right">L</th>
+              <th class="py-3 px-3 text-right">P</th>
+              <th class="py-3 px-3 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${appState.pekerjaanList.map((job, i) => {
+              const pJob = active.filter(p => p.pekerjaan === job);
+              return `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3">${i + 1}</td>
+                  <td class="py-2.5 px-3 font-semibold text-emerald-950">${escapeHTML(job)}</td>
+                  ${dusunNames.map(dn => `<td class="py-2.5 px-3 text-right">${pJob.filter(p => p.dusun === dn).length}</td>`).join('')}
+                  <td class="py-2.5 px-3 text-right">${pJob.filter(p => p.jenisKelamin === 'Laki-laki').length}</td>
+                  <td class="py-2.5 px-3 text-right">${pJob.filter(p => p.jenisKelamin === 'Perempuan').length}</td>
+                  <td class="py-2.5 px-3 text-right font-bold text-emerald-800">${pJob.length}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openAddJobModal() {
+  showModal('Tambah Kategori Pekerjaan Baru', `
+    <form id="form-new-job" class="space-y-4 text-xs">
+      <div>
+        <label class="block font-semibold mb-1">Nama Kategori Pekerjaan *</label>
+        <input type="text" id="nj-nama" required placeholder="Contoh: Perangkat Desa / Bidan / Tukang Kayu" class="w-full px-3.5 py-2 border rounded-xl" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl">Batal</button>
+        <button type="submit" class="px-4 py-2 bg-emerald-800 text-white rounded-xl font-semibold">Simpan Kategori</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('form-new-job').onsubmit = async (e) => {
+    e.preventDefault();
+    const clean = document.getElementById('nj-nama').value.trim();
+    if (!clean) return;
+    if (appState.pekerjaanList.some(x => x.toLowerCase() === clean.toLowerCase())) {
+      showToast('Kategori pekerjaan tersebut sudah ada.', true);
+      return;
+    }
+    appState.pekerjaanList.push(clean);
+    await saveState(`Menambah kategori pekerjaan: ${clean}`);
+    showToast('Kategori pekerjaan berhasil ditambahkan!');
+    closeModal();
+    renderTab('pekerjaan');
+  };
+}
+
+// ============================================================================
+// 12. MENU LAPORAN DAN REKAPITULASI (PDF & CETAK)
+// ============================================================================
+function renderLaporan(el) {
+  const dusunOpts = appState.dusun.map(d => `<option value="${escapeHTML(d.nama)}">${escapeHTML(d.nama)}</option>`).join('');
+  const jobOpts = appState.pekerjaanList.map(j => `<option value="${escapeHTML(j)}">${escapeHTML(j)}</option>`).join('');
+  const ageOpts = AGE_GROUPS.map(a => `<option value="${a}">${a}</option>`).join('');
+
+  el.innerHTML = `
+    <div>
+      <h2 class="text-xl font-extrabold text-emerald-950">Laporan & Rekapitulasi Resmi Desa</h2>
+      <p class="text-xs text-slate-500">Filter data, tampilkan pratinjau laporan, cetak langsung, atau unduh PDF berstempel tanda tangan Kepala Desa</p>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
+        <div class="md:col-span-2">
+          <label class="block font-bold text-emerald-950 mb-1">Jenis Laporan *</label>
+          <select id="lap-jenis" class="w-full px-3 py-2 border border-emerald-700 rounded-xl font-semibold bg-emerald-50/40">
+            <option value="rekap_desa">1. Rekap Jumlah Penduduk Seluruh Desa</option>
+            <option value="rekap_dusun">2. Rekap Penduduk Per Dusun</option>
+            <option value="rekap_kk_dusun">3. Rekap Jumlah KK Per Dusun</option>
+            <option value="rekap_gender">4. Rekap Laki-Laki dan Perempuan</option>
+            <option value="rekap_pekerjaan">5. Rekap Pekerjaan Penduduk</option>
+            <option value="rekap_umur">6. Rekap Kelompok Umur</option>
+            <option value="rekap_mutasi">7. Rekap Mutasi Penduduk</option>
+            <option value="rekap_kelahiran">8. Rekap Kelahiran</option>
+            <option value="rekap_kematian">9. Rekap Kematian</option>
+            <option value="daftar_dusun">10. Daftar Nama Penduduk Berdasarkan Dusun</option>
+            <option value="daftar_kk">11. Daftar Anggota Keluarga Berdasarkan Nomor KK</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Filter Dusun</label>
+          <select id="lap-dusun" class="w-full px-3 py-2 border rounded-xl"><option value="">Semua Dusun</option>${dusunOpts}</select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Filter Jenis Kelamin</label>
+          <select id="lap-jk" class="w-full px-3 py-2 border rounded-xl">
+            <option value="">Semua</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Filter Pekerjaan</label>
+          <select id="lap-job" class="w-full px-3 py-2 border rounded-xl"><option value="">Semua Pekerjaan</option>${jobOpts}</select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Filter Kelompok Umur</label>
+          <select id="lap-umur" class="w-full px-3 py-2 border rounded-xl"><option value="">Semua Umur</option>${ageOpts}</select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Filter Nomor KK</label>
+          <input type="text" id="lap-nokk" placeholder="16 digit No KK" class="w-full px-3 py-2 border rounded-xl font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Tahun / Status</label>
+          <div class="grid grid-cols-2 gap-1">
+            <input type="text" id="lap-tahun" value="${escapeHTML(appState.settings.tahunLaporan)}" class="px-2 py-2 border rounded-xl" placeholder="Tahun" />
+            <select id="lap-status" class="px-2 py-2 border rounded-xl">
+              <option value="Aktif">Aktif</option>
+              <option value="">Semua</option>
+              <option value="Pindah Keluar">Keluar</option>
+              <option value="Meninggal">Meninggal</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2 border-t">
+        <button onclick="previewLaporan()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="eye" class="w-4 h-4 text-amber-400"></i> Tampilkan Laporan
+        </button>
+        <button onclick="downloadLaporanPDF()" class="bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i> DOWNLOAD PDF
+        </button>
+        <button onclick="printLaporanBrowser()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i> CETAK
+        </button>
+      </div>
+    </div>
+
+    <div id="laporan-preview-box" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200"></div>
+  `;
+  previewLaporan();
+}
+
+function buildLaporanData() {
+  const jenis = document.getElementById('lap-jenis').value;
+  const fDusun = document.getElementById('lap-dusun').value;
+  const fJK = document.getElementById('lap-jk').value;
+  const fJob = document.getElementById('lap-job').value;
+  const fUmur = document.getElementById('lap-umur').value;
+  const fNoKK = document.getElementById('lap-nokk').value.trim();
+  const fTahun = document.getElementById('lap-tahun').value.trim();
+  const fStatus = document.getElementById('lap-status').value;
+
+  const filteredPenduduk = appState.penduduk.filter(p => {
+    if (fDusun && p.dusun !== fDusun) return false;
+    if (fJK && p.jenisKelamin !== fJK) return false;
+    if (fJob && p.pekerjaan !== fJob) return false;
+    if (fUmur && getAgeGroup(calculateAge(p.tanggalLahir)) !== fUmur) return false;
+    if (fNoKK && p.noKK !== fNoKK) return false;
+    if (fStatus && p.statusKependudukan !== fStatus) return false;
+    return true;
+  });
+
+  let title = '';
+  let headers = [];
+  let rows = [];
+
+  if (jenis === 'rekap_desa' || jenis === 'rekap_dusun' || jenis === 'rekap_kk_dusun') {
+    title = jenis === 'rekap_kk_dusun' ? 'REKAPITULASI JUMLAH KARTU KELUARGA (KK) PER DUSUN' : 'REKAPITULASI JUMLAH PENDUDUK PER DUSUN';
+    headers = [['No', 'Nama Dusun', 'Jumlah KK', 'Laki-Laki', 'Perempuan', 'Total Penduduk']];
+    const dusuns = fDusun ? [fDusun] : [...new Set([...appState.dusun.map(d => d.nama), ...filteredPenduduk.map(p => p.dusun)])];
+    dusuns.forEach((dn, i) => {
+      const sub = filteredPenduduk.filter(p => p.dusun === dn);
+      rows.push([
+        i + 1,
+        dn || '-',
+        new Set(sub.map(x => x.noKK)).size,
+        sub.filter(x => x.jenisKelamin === 'Laki-laki').length,
+        sub.filter(x => x.jenisKelamin === 'Perempuan').length,
+        sub.length
+      ]);
+    });
+  } else if (jenis === 'rekap_gender') {
+    title = 'REKAPITULASI PENDUDUK BERDASARKAN JENIS KELAMIN';
+    headers = [['No', 'Jenis Kelamin', 'Jumlah Jiwa', 'Persentase']];
+    const l = filteredPenduduk.filter(p => p.jenisKelamin === 'Laki-laki').length;
+    const pr = filteredPenduduk.filter(p => p.jenisKelamin === 'Perempuan').length;
+    const tot = filteredPenduduk.length || 1;
+    rows = [
+      [1, 'Laki-laki', l, ((l / tot) * 100).toFixed(1) + '%'],
+      [2, 'Perempuan', pr, ((pr / tot) * 100).toFixed(1) + '%'],
+      ['', 'TOTAL', filteredPenduduk.length, '100%']
+    ];
+  } else if (jenis === 'rekap_pekerjaan') {
+    title = 'REKAPITULASI PENDUDUK BERDASARKAN PEKERJAAN';
+    headers = [['No', 'Jenis Pekerjaan', 'Laki-Laki', 'Perempuan', 'Total']];
+    appState.pekerjaanList.forEach((job, i) => {
+      const sub = filteredPenduduk.filter(p => p.pekerjaan === job);
+      rows.push([i + 1, job, sub.filter(x => x.jenisKelamin === 'Laki-laki').length, sub.filter(x => x.jenisKelamin === 'Perempuan').length, sub.length]);
+    });
+  } else if (jenis === 'rekap_umur') {
+    title = 'REKAPITULASI PENDUDUK BERDASARKAN KELOMPOK UMUR';
+    headers = [['No', 'Kelompok Umur', 'Laki-Laki', 'Perempuan', 'Total']];
+    AGE_GROUPS.forEach((grp, i) => {
+      const sub = filteredPenduduk.filter(p => getAgeGroup(calculateAge(p.tanggalLahir)) === grp);
+      rows.push([i + 1, grp, sub.filter(x => x.jenisKelamin === 'Laki-laki').length, sub.filter(x => x.jenisKelamin === 'Perempuan').length, sub.length]);
+    });
+  } else if (jenis === 'rekap_mutasi') {
+    title = `REKAPITULASI MUTASI PENDUDUK TAHUN ${fTahun}`;
+    headers = [['No', 'Jenis Mutasi', 'Tanggal', 'NIK', 'Nama Lengkap', 'Dusun', 'Keterangan']];
+    appState.mutasi
+      .filter(m => (!fTahun || (m.tanggal || '').startsWith(fTahun)) && (!fDusun || m.dusun === fDusun))
+      .forEach((m, i) => rows.push([i + 1, m.jenis, m.tanggal, m.nik, m.nama, m.dusun, m.detail || m.keterangan || '-']));
+  } else if (jenis === 'rekap_kelahiran') {
+    title = `REKAPITULASI KELAHIRAN PENDUDUK TAHUN ${fTahun}`;
+    headers = [['No', 'Nama Bayi', 'L/P', 'Tempat, Tgl Lahir', 'Nama Ayah', 'Nama Ibu', 'No. KK', 'Dusun']];
+    appState.kelahiran
+      .filter(k => (!fTahun || (k.tanggalLahir || '').startsWith(fTahun)) && (!fDusun || k.dusun === fDusun))
+      .forEach((k, i) => rows.push([i + 1, k.namaBayi, k.jenisKelamin === 'Laki-laki' ? 'L' : 'P', `${k.tempatLahir}, ${k.tanggalLahir}`, k.namaAyah, k.namaIbu, k.noKK, k.dusun]));
+  } else if (jenis === 'rekap_kematian') {
+    title = `REKAPITULASI KEMATIAN PENDUDUK TAHUN ${fTahun}`;
+    headers = [['No', 'Tanggal Meninggal', 'NIK', 'Nama Lengkap', 'Dusun', 'Detail / Umur', 'Keterangan']];
+    appState.mutasi
+      .filter(m => m.jenis === 'Meninggal' && (!fTahun || (m.tanggal || '').startsWith(fTahun)) && (!fDusun || m.dusun === fDusun))
+      .forEach((m, i) => rows.push([i + 1, m.tanggal, m.nik, m.nama, m.dusun, m.detail || '-', m.keterangan || '-']));
+  } else {
+    title = jenis === 'daftar_kk'
+      ? `DAFTAR ANGGOTA KELUARGA (NO. KK: ${fNoKK || 'SEMUA'})`
+      : `DAFTAR NAMA PENDUDUK ${fDusun ? 'DUSUN ' + fDusun.toUpperCase() : 'SELURUH DESA'}`;
+    headers = [['No', 'NIK', 'No. KK', 'Nama Lengkap', 'L/P', 'Umur', 'Hubungan', 'Pekerjaan', 'Dusun']];
+    filteredPenduduk.forEach((p, i) => {
+      rows.push([i + 1, p.nik, p.noKK, p.nama, p.jenisKelamin === 'Laki-laki' ? 'L' : 'P', calculateAge(p.tanggalLahir) + ' th', p.hubungan, p.pekerjaan, p.dusun]);
+    });
+  }
+
+  return { title, headers, rows };
+}
+
+function previewLaporan() {
+  const { title, headers, rows } = buildLaporanData();
+  const s = appState.settings;
+  const box = document.getElementById('laporan-preview-box');
+  box.innerHTML = `
+    <div class="text-center border-b-2 border-slate-800 pb-3 mb-4">
+      <div class="text-xs font-bold uppercase">PEMERINTAH ${escapeHTML(s.kabupaten)} &bull; ${escapeHTML(s.kecamatan)}</div>
+      <div class="text-base font-extrabold uppercase text-emerald-950">${escapeHTML(s.namaDesa)}</div>
+      <div class="text-xs font-bold mt-2 underline">${escapeHTML(title)}</div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs border-collapse border border-slate-300">
+        <thead>
+          <tr class="bg-emerald-950 text-white">
+            ${headers[0].map(h => `<th class="border border-slate-300 py-2 px-2.5 text-left">${escapeHTML(h)}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.length ? rows.map(r => `
+            <tr class="odd:bg-white even:bg-slate-50">
+              ${r.map(cell => `<td class="border border-slate-300 py-1.5 px-2.5">${escapeHTML(cell)}</td>`).join('')}
+            </tr>
+          `).join('') : `<tr><td colspan="${headers[0].length}" class="py-6 text-center text-slate-400">Tidak ada data untuk filter ini.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-6 flex justify-end text-xs">
+      <div class="text-center w-56">
+        <div>${escapeHTML(s.namaDesa)}, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+        <div class="font-semibold">Kepala Desa,</div>
+        <div class="h-14"></div>
+        <div class="font-bold underline">${escapeHTML(s.kepalaDesa)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function generateFormalPDF(title, subtitle, headers, rows, filename) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: headers[0].length > 7 ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+  const s = appState.settings;
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  if (s.logoDataUrl) {
+    try {
+      doc.addImage(s.logoDataUrl, 'PNG', 16, 11, 16, 16);
+    } catch (e) {}
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text(`PEMERINTAH ${s.kabupaten.toUpperCase()}`, pageWidth / 2, 14, { align: 'center' });
+  doc.text(`${s.kecamatan.toUpperCase()}`, pageWidth / 2, 19, { align: 'center' });
+  doc.setFontSize(13);
+  doc.text(`${s.namaDesa.toUpperCase()}`, pageWidth / 2, 25, { align: 'center' });
+  doc.setLineWidth(0.7);
+  doc.line(14, 29, pageWidth - 14, 29);
+
+  doc.setFontSize(11);
+  doc.text(title, pageWidth / 2, 36, { align: 'center' });
+  if (subtitle) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(subtitle, pageWidth / 2, 41, { align: 'center' });
+  }
+
+  doc.autoTable({
+    startY: subtitle ? 45 : 41,
+    head: headers,
+    body: rows.length ? rows : [['-', 'Tidak ada data', ...Array(headers[0].length - 2).fill('-')]],
+    styles: { fontSize: 8, cellPadding: 2 },
+    headStyles: { fillColor: [6, 78, 59], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [248, 250, 252] }
+  });
+
+  const finalY = doc.lastAutoTable.finalY + 10;
+  const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const signX = pageWidth - 65;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text(`Dicetak pada: ${tglCetak}`, 14, finalY);
+  doc.text(`${s.namaDesa}, ${tglCetak}`, signX, finalY);
+  doc.text('Kepala Desa,', signX, finalY + 5);
+  doc.setFont('helvetica', 'bold');
+  doc.text(s.kepalaDesa, signX, finalY + 23);
+
+  doc.save(filename);
+  showToast('Dokumen PDF resmi berhasil diunduh!');
+}
+
+function downloadLaporanPDF() {
+  const { title, headers, rows } = buildLaporanData();
+  generateFormalPDF(title, `Tahun Laporan: ${appState.settings.tahunLaporan}`, headers, rows, `${title.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`);
+}
+
+function printLaporanBrowser() {
+  const html = document.getElementById('laporan-preview-box').innerHTML;
+  const pa = document.getElementById('print-area');
+  pa.innerHTML = html;
+  window.print();
+}
+
+function printBiodataPenduduk(id) {
+  const p = appState.penduduk.find(x => x.id === id);
+  if (!p) return;
+  generateFormalPDF(
+    'BIODATA PENDUDUK DESA',
+    `NIK: ${p.nik} | Nomor KK: ${p.noKK}`,
+    [['Atribut Data', 'Keterangan']],
+    [
+      ['NIK', p.nik],
+      ['Nomor Kartu Keluarga', p.noKK],
+      ['Nama Lengkap', p.nama],
+      ['Tempat, Tanggal Lahir', `${p.tempatLahir}, ${p.tanggalLahir} (${calculateAge(p.tanggalLahir)} Tahun)`],
+      ['Jenis Kelamin', p.jenisKelamin],
+      ['Status Perkawinan', p.statusPerkawinan],
+      ['Hubungan Dalam Keluarga', p.hubungan],
+      ['Agama', p.agama],
+      ['Pendidikan Terakhir', p.pendidikan],
+      ['Pekerjaan', p.pekerjaan],
+      ['Alamat', `${p.alamat}, RT ${p.rt}/RW ${p.rw}, ${p.dusun}`],
+      ['Status Kependudukan', p.statusKependudukan]
+    ],
+    `Biodata_${p.nik}.pdf`
+  );
+}
+
+function printPendudukList() {
+  const active = getActivePenduduk();
+  generateFormalPDF(
+    'DAFTAR PENDUDUK AKTIF DESA',
+    `Total: ${active.length} Jiwa`,
+    [['No', 'NIK', 'No. KK', 'Nama Lengkap', 'L/P', 'Umur', 'Pekerjaan', 'Dusun']],
+    active.map((p, i) => [i + 1, p.nik, p.noKK, p.nama, p.jenisKelamin === 'Laki-laki' ? 'L' : 'P', calculateAge(p.tanggalLahir), p.pekerjaan, p.dusun]),
+    'Daftar_Penduduk_Desa.pdf'
+  );
+}
+
+// ============================================================================
+// 13. MENU PENCARIAN CEPAT
+// ============================================================================
+function renderPencarian(el) {
+  el.innerHTML = `
+    <div>
+      <h2 class="text-xl font-extrabold text-emerald-950">Pencarian Cepat Data Kependudukan</h2>
+      <p class="text-xs text-slate-500">Cari seketika berdasarkan NIK, Nomor KK, Nama Penduduk, Kepala Keluarga, Dusun, atau Pekerjaan</p>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+      <div class="relative">
+        <i data-lucide="search" class="w-5 h-5 text-emerald-700 absolute left-3.5 top-3"></i>
+        <input type="text" id="quick-search-box" autofocus placeholder="Ketik NIK, No KK, Nama, Kepala Keluarga, Dusun, atau Pekerjaan..."
+          class="w-full pl-11 pr-4 py-2.5 border-2 border-emerald-700 rounded-xl text-sm outline-none" />
+      </div>
+      <div id="quick-search-results" class="mt-4"></div>
+    </div>
+  `;
+
+  const input = document.getElementById('quick-search-box');
+  const resBox = document.getElementById('quick-search-results');
+
+  const runSearch = () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) {
+      resBox.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Masukkan kata kunci pencarian di atas untuk menampilkan hasil.</div>`;
+      return;
+    }
+    const kkHeads = {};
+    appState.penduduk.filter(p => p.hubungan === 'Kepala Keluarga').forEach(p => { kkHeads[p.noKK] = p.nama; });
+
+    const matches = appState.penduduk.filter(p =>
+      p.nik.includes(q) ||
+      p.noKK.includes(q) ||
+      p.nama.toLowerCase().includes(q) ||
+      (kkHeads[p.noKK] || '').toLowerCase().includes(q) ||
+      (p.dusun || '').toLowerCase().includes(q) ||
+      (p.pekerjaan || '').toLowerCase().includes(q)
+    );
+
+    resBox.innerHTML = `
+      <div class="text-xs font-semibold text-emerald-900 mb-2">Ditemukan ${matches.length} hasil cocok:</div>
+      <div class="overflow-x-auto border rounded-xl">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-emerald-950 text-white">
+            <tr>
+              <th class="py-2.5 px-3">NIK / No. KK</th>
+              <th class="py-2.5 px-3">Nama Penduduk</th>
+              <th class="py-2.5 px-3">Kepala Keluarga</th>
+              <th class="py-2.5 px-3">Umur / L-P</th>
+              <th class="py-2.5 px-3">Pekerjaan</th>
+              <th class="py-2.5 px-3">Dusun</th>
+              <th class="py-2.5 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            ${matches.slice(0, 50).map(p => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-3 font-mono"><b>${escapeHTML(p.nik)}</b><br/><span class="text-slate-500">KK: ${escapeHTML(p.noKK)}</span></td>
+                <td class="py-2 px-3 font-bold text-emerald-950">${escapeHTML(p.nama)}</td>
+                <td class="py-2 px-3">${escapeHTML(kkHeads[p.noKK] || '-')}</td>
+                <td class="py-2 px-3">${calculateAge(p.tanggalLahir)} th (${p.jenisKelamin === 'Laki-laki' ? 'L' : 'P'})</td>
+                <td class="py-2 px-3">${escapeHTML(p.pekerjaan)}</td>
+                <td class="py-2 px-3">${escapeHTML(p.dusun)}</td>
+                <td class="py-2 px-3">${escapeHTML(p.statusKependudukan)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+  input.oninput = runSearch;
+  runSearch();
+}
+
+// ============================================================================
+// 14. MENU PENGATURAN, AKUN PENGGUNA, BACKUP & RESTORE, AUDIT TRAIL
+// ============================================================================
+function renderPengaturan(el) {
+  const s = appState.settings;
+  el.innerHTML = `
+    <div>
+      <h2 class="text-xl font-extrabold text-emerald-950">Pengaturan Desa, Keamanan & Backup Database</h2>
+      <p class="text-xs text-slate-500">Konfigurasi profil desa, kop laporan PDF, manajemen pengguna, dan cadangan database permanen</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="font-bold text-sm text-emerald-950 mb-3">Profil Pemerintahan Desa</h3>
+        <form id="form-settings" class="space-y-3 text-xs">
+          <div><label class="block font-semibold mb-1">Nama Desa</label><input type="text" id="set-desa" value="${escapeHTML(s.namaDesa)}" ${!isAdmin() ? 'disabled' : ''} class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block font-semibold mb-1">Kecamatan</label><input type="text" id="set-kec" value="${escapeHTML(s.kecamatan)}" ${!isAdmin() ? 'disabled' : ''} class="w-full px-3 py-2 border rounded-xl" /></div>
+            <div><label class="block font-semibold mb-1">Kabupaten</label><input type="text" id="set-kab" value="${escapeHTML(s.kabupaten)}" ${!isAdmin() ? 'disabled' : ''} class="w-full px-3 py-2 border rounded-xl" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block font-semibold mb-1">Provinsi</label><input type="text" id="set-prov" value="${escapeHTML(s.provinsi)}" ${!isAdmin() ? 'disabled' : ''} class="w-full px-3 py-2 border rounded-xl" /></div>
+            <div><label class="block font-semibold mb-1">Tahun Laporan</label><input type="text" id="set-tahun" value="${escapeHTML(s.tahunLaporan)}" ${!isAdmin() ? 'disabled' : ''} class="w-full px-3 py-2 border rounded-xl" /></div>
+          </div>
+          <div><label class="block font-semibold mb-1">Nama Kepala Desa (Tanda Tangan PDF)</label><input type="text" id="set-kades" value="${escapeHTML(s.kepalaDesa)}" ${!isAdmin() ? 'disabled' : ''} class="w-full px-3 py-2 border rounded-xl" /></div>
+          <div>
+            <label class="block font-semibold mb-1">Logo Desa (PNG/JPG)</label>
+            <input type="file" id="set-logo" accept="image/*" ${!isAdmin() ? 'disabled' : ''} class="w-full text-xs" />
+          </div>
+          ${isAdmin() ? `<button type="submit" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl font-semibold">Simpan Pengaturan Desa</button>` : '<div class="text-amber-700 font-medium">Hanya Admin yang dapat mengubah profil desa.</div>'}
+        </form>
+      </div>
+
+      <div class="space-y-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
+          <h3 class="font-bold text-sm text-emerald-950">Backup & Restore Database</h3>
+          <p class="text-slate-600">Seluruh data tersimpan permanen di penyimpanan internal perangkat (IndexedDB & localStorage). Unduh file backup secara berkala untuk keamanan ganda.</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="backupDatabase()" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-1.5">
+              <i data-lucide="download-cloud" class="w-4 h-4 text-amber-400"></i> Download Backup (.JSON)
+            </button>
+            ${isAdmin() ? `
+              <label class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i> Restore Database (.JSON)
+                <input type="file" accept=".json" class="hidden" onchange="restoreDatabase(event)" />
+              </label>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 text-xs">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-sm text-emerald-950">Akun Pengguna Perangkat Desa</h3>
+            ${isAdmin() ? `<button onclick="openAddUserModal()" class="bg-emerald-800 text-white px-3 py-1.5 rounded-xl font-semibold">+ Akun</button>` : ''}
+          </div>
+          <table class="w-full text-left border rounded-xl overflow-hidden">
+            <thead class="bg-slate-100">
+              <tr><th class="p-2.5">Nama</th><th class="p-2.5">Username</th><th class="p-2.5">Hak Akses</th></tr>
+            </thead>
+            <tbody class="divide-y">
+              ${appState.users.map(u => `<tr><td class="p-2.5 font-semibold">${escapeHTML(u.nama)}</td><td class="p-2.5 font-mono">${escapeHTML(u.username)}</td><td class="p-2.5">${escapeHTML(u.role)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 text-xs">
+      <h3 class="font-bold text-sm text-emerald-950 mb-3">Riwayat Aktivitas & Perubahan Data (Audit Trail)</h3>
+      <div class="max-h-56 overflow-y-auto border rounded-xl">
+        <table class="w-full text-left">
+          <thead class="bg-emerald-950 text-white sticky top-0">
+            <tr><th class="p-2.5">Waktu</th><th class="p-2.5">Pengguna</th><th class="p-2.5">Peran</th><th class="p-2.5">Aktivitas</th></tr>
+          </thead>
+          <tbody class="divide-y">
+            ${appState.auditLogs.length ? appState.auditLogs.map(l => `
+              <tr><td class="p-2.5 whitespace-nowrap">${escapeHTML(l.waktu)}</td><td class="p-2.5 font-semibold">${escapeHTML(l.user)}</td><td class="p-2.5">${escapeHTML(l.role)}</td><td class="p-2.5">${escapeHTML(l.aksi)}</td></tr>
+            `).join('') : `<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada aktivitas tercatat.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  if (isAdmin()) {
+    document.getElementById('form-settings').onsubmit = async (e) => {
+      e.preventDefault();
+      appState.settings.namaDesa = document.getElementById('set-desa').value.trim();
+      appState.settings.kecamatan = document.getElementById('set-kec').value.trim();
+      appState.settings.kabupaten = document.getElementById('set-kab').value.trim();
+      appState.settings.provinsi = document.getElementById('set-prov').value.trim();
+      appState.settings.tahunLaporan = document.getElementById('set-tahun').value.trim();
+      appState.settings.kepalaDesa = document.getElementById('set-kades').value.trim();
+
+      const logoFile = document.getElementById('set-logo').files[0];
+      if (logoFile) {
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          appState.settings.logoDataUrl = ev.target.result;
+          await saveState('Memperbarui pengaturan & logo desa');
+          updateHeaderBranding();
+          showToast('Pengaturan & logo desa berhasil disimpan!');
+        };
+        reader.readAsDataURL(logoFile);
+      } else {
+        await saveState('Memperbarui pengaturan profil desa');
+        updateHeaderBranding();
+        showToast('Pengaturan desa berhasil disimpan!');
+      }
+    };
+  }
+}
+
+function backupDatabase() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Backup_SID_Desa_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('File backup database berhasil diunduh!');
+}
+
+async function restoreDatabase(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const ok = await askConfirm('Restore database akan menimpa seluruh data saat ini dengan file backup. Lanjutkan?');
+  if (!ok) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.settings || !Array.isArray(parsed.penduduk)) throw new Error('Invalid');
+      appState = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      await saveState('Melakukan restore database dari file backup');
+      updateHeaderBranding();
+      showToast('Database berhasil direstore!');
+      renderTab('pengaturan');
+    } catch (err) {
+      showToast('File backup tidak valid!', true);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function openAddUserModal() {
+  showModal('Tambah Akun Pengguna Baru', `
+    <form id="form-new-user" class="space-y-3 text-xs">
+      <div><label class="block font-semibold mb-1">Nama Lengkap *</label><input type="text" id="nu-nama" required class="w-full px-3 py-2 border rounded-xl" /></div>
+      <div><label class="block font-semibold mb-1">Username *</label><input type="text" id="nu-user" required class="w-full px-3 py-2 border rounded-xl" /></div>
+      <div><label class="block font-semibold mb-1">Password *</label><input type="password" id="nu-pass" required class="w-full px-3 py-2 border rounded-xl" /></div>
+      <div><label class="block font-semibold mb-1">Hak Akses *</label>
+        <select id="nu-role" class="w-full px-3 py-2 border rounded-xl">
+          <option value="Operator Desa">Operator Desa</option>
+          <option value="Kepala Desa">Kepala Desa</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl">Batal</button>
+        <button type="submit" class="px-4 py-2 bg-emerald-800 text-white rounded-xl font-semibold">Simpan Akun</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('form-new-user').onsubmit = async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('nu-user').value.trim();
+    if (appState.users.some(u => u.username === username)) {
+      showToast('Username sudah digunakan!', true);
+      return;
+    }
+    appState.users.push({
+      id: 'u_' + Date.now(),
+      nama: document.getElementById('nu-nama').value.trim(),
+      username,
+      password: document.getElementById('nu-pass').value,
+      role: document.getElementById('nu-role').value
+    });
+    await saveState(`Menambah pengguna baru: ${username}`);
+    showToast('Akun pengguna baru berhasil ditambahkan!');
+    closeModal();
+    renderTab('pengaturan');
+  };
+}
+
+// ============================================================================
+// INISIALISASI APLIKASI
+// ============================================================================
+(async function init() {
+  await loadState();
+  lucide.createIcons();
+  const savedUid = sessionStorage.getItem('SID_USER_ID');
+  if (savedUid) {
+    const found = appState.users.find(u => u.id === savedUid);
+    if (found) {
+      currentUser = found;
+      enterApp();
+    }
+  }
+})();
+</script>
+</body>
+</html>
